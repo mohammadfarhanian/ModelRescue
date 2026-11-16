@@ -1,0 +1,15 @@
+# Coding assistant instructions
+- Build a small, credible portfolio product, not an enterprise platform.
+- One repository; Python ML code + a small FastAPI app + optional Streamlit interface.
+- First present the simplest possible design and a short task checklist; wait for review before large changes.
+- Start with a plain function. Use a class only to manage meaningful state (e.g., a loaded model and its schema).
+- Separate data handling, training/evaluation, prediction, and user interface. Avoid duplicate business logic.
+- No microservices, dependency-injection container, generic factories, registries, abstract repositories, or speculative design patterns.
+- Use standard library and established Python packages; avoid adding dependencies unless needed.
+- For each task: edit the minimum files, add/adjust a targeted test, run it, inspect results, then commit.
+- Never assert that code ran, a plugin was used, a benchmark improved, or a test passed without evidence.
+- Keep the source dataset, split assumptions, metric definitions and limitations explicit.
+- When libraries change or usage is uncertain, check version-specific documentation (Context7 if accessible).
+- When debugging, reproduce the failure, identify the root cause, write a regression test, then fix.
+- Explain the trade-off behind major changes in plain English. Prefer a smaller correct implementation over an impressive-looking one.
+- Follow the project's 7-day plan one day at a time. Never implement future days without approval.

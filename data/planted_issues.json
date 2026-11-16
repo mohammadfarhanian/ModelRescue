@@ -1,0 +1,13 @@
+{
+  "seed": 2026,
+  "n_unique_parcels": 50,
+  "total_rows": 55,
+  "planted_issues": {
+    "exact_duplicate_rows": 5,
+    "post_outcome_columns": [
+      "actual_duration_min",
+      "delivered_at",
+      "final_status"
+    ]
+  }
+}
