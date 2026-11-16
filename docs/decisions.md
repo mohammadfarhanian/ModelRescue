@@ -39,3 +39,20 @@ with the repaired model's future holdout score.
 Class proportions are calculated on unique parcels.
 This is a small synthetic demonstration dataset.
 The legacy model's 100% accuracy is INVALID due to leakage.
+
+## Day 2 — Initial audit findings
+
+- Forbidden legacy feature: final_status
+- Legacy split: random row-level split
+- Split seed: 2026
+- Training rows: 41
+- Testing rows: 14
+- Shared parcel IDs: 1 (P00016)
+- Severity: CRITICAL for target leakage and split contamination
+
+The shared parcel was confirmed by reproducing the legacy split.
+The invalid 100% accuracy is explained by direct target leakage.
+The contribution of duplicate overlap to that score was not measured.
+
+The corrected evaluation must exclude post-outcome features
+and ensure zero parcel ID overlap between partitions.
