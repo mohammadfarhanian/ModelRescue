@@ -24,3 +24,18 @@ yet been measured.
 This score is not a valid estimate of pre-dispatch
 prediction performance and must not be compared directly
 with the repaired model's future holdout score.
+
+## Day 1 — Dataset summary
+
+- Seed: 2026
+- Original parcels: 50
+- Total rows: 55
+- Exact duplicate rows: 5
+- Late parcels: 10 (20%)
+- On-time parcels: 40 (80%)
+- First dispatch: 2026-01-01 08:00
+- Last dispatch: 2026-01-13 14:00
+
+Class proportions are calculated on unique parcels.
+This is a small synthetic demonstration dataset.
+The legacy model's 100% accuracy is INVALID due to leakage.
