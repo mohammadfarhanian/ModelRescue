@@ -56,3 +56,41 @@ The contribution of duplicate overlap to that score was not measured.
 
 The corrected evaluation must exclude post-outcome features
 and ensure zero parcel ID overlap between partitions.
+
+## Day 3 — Leakage-safe model evaluation
+
+Dataset:
+- 1,000 unique synthetic parcels
+- Seed: 2026
+- Chronological split: 60% train, 20% development, 20% holdout
+- Train: 600 unique parcels
+- Development: 200 unique parcels (45 late)
+- Holdout: 200 unique parcels (labels not inspected)
+- Duplicated parcel records excluded from model fitting and metrics
+
+Evaluation rules:
+- No parcel ID overlap between partitions
+- Only pre-dispatch prediction features
+- Preprocessing fitted on training data only
+- Classification threshold: 0.5
+- Metrics: Accuracy, Average Precision, ROC-AUC, Brier score
+- Final holdout evaluation reserved for Day 7
+
+Development results:
+
+Dummy:
+- Accuracy: 0.7750
+- Average Precision: 0.2250
+- ROC-AUC: 0.5000
+- Brier: 0.1744
+
+Logistic Regression:
+- Accuracy: 0.8150
+- Average Precision: 0.6147
+- ROC-AUC: 0.8589
+- Brier: 0.1255
+
+Decision:
+Logistic Regression is the leading candidate based on
+development performance. No final holdout claim is made.
+The invalid legacy accuracy is not directly comparable.
