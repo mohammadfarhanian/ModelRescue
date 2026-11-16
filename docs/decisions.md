@@ -94,3 +94,11 @@ Decision:
 Logistic Regression is the leading candidate based on
 development performance. No final holdout claim is made.
 The invalid legacy accuracy is not directly comparable.
+
+## Day 4 — Model selection
+- Selected: Logistic Regression v1
+- Development Brier: 0.1255
+- Development Average Precision: 0.6147
+- Calibration: not added; evidence insufficient
+- Save/load prediction parity: passed
+- Final holdout: not evaluated
