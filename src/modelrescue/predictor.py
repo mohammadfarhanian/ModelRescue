@@ -27,15 +27,15 @@ def load_verified_bytes(path, expected_hash):
 
 
 class ModelPredictor:
-    def __init__(self, artifact_dir: Path):
+    def __init__(self, artifact_dir: Path, *, model_sha256=None, metadata_sha256=None):
         model_bytes = load_verified_bytes(
             artifact_dir / "model.joblib",
-            os.environ.get("MODELRESCUE_MODEL_SHA256"),
+            model_sha256 or os.environ.get("MODELRESCUE_MODEL_SHA256"),
         )
 
         metadata_bytes = load_verified_bytes(
             artifact_dir / "metadata.json",
-            os.environ.get("MODELRESCUE_METADATA_SHA256"),
+            metadata_sha256 or os.environ.get("MODELRESCUE_METADATA_SHA256"),
         )
 
         metadata = json.loads(metadata_bytes)

@@ -1,0 +1,13 @@
+{
+  "default_version": "v1",
+  "models": {
+    "v1": {
+      "model_sha256": "f5c6ecdd4ee5a362ecc6073265e48656101d6865409c9a27564052d7c6285762",
+      "metadata_sha256": "296fa979e5c1071570e01a0d3e50a0077a0649d1c27ee15fe17dc3493071b902"
+    },
+    "demo-dummy-v0": {
+      "model_sha256": "3b43eff7d22a18d12e139179e808cacf75bd7458d137f5e22a3d6118e1ec8ecf",
+      "metadata_sha256": "3722fe793916f5ebd8161d53e2eeeaf95f05046c2bd826d5c16a52309878543a"
+    }
+  }
+}
