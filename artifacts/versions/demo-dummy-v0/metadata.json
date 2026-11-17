@@ -1,0 +1,22 @@
+{
+  "model_version": "demo-dummy-v0",
+  "model_type": "DummyClassifier",
+  "features": [
+    "depot_id",
+    "service_level",
+    "planned_distance_km",
+    "parcel_weight_kg",
+    "promised_duration_min",
+    "dispatch_hour",
+    "dispatch_weekday"
+  ],
+  "threshold": 0.5,
+  "final_holdout_evaluated": false,
+  "purpose": "Local rollback demonstration only",
+  "development_metrics": {
+    "accuracy": 0.775,
+    "average_precision": 0.225,
+    "roc_auc": 0.5,
+    "brier": 0.17444444444444446
+  }
+}
