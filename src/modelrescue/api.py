@@ -149,3 +149,17 @@ def rollback(
 
     app.state.predictor = manager.predictor
     return result
+
+
+from typing import Literal
+from modelrescue.monitoring import run_monitor_scenario
+
+
+class MonitorRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    scenario: Literal["baseline", "shifted"]
+
+
+@app.post("/v1/monitor/run")
+def monitor(request: MonitorRequest):
+    return run_monitor_scenario(request.scenario)
