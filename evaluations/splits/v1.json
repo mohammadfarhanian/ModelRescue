@@ -1,0 +1,31 @@
+{
+  "dataset": "synthetic_v1",
+  "seed": 2026,
+  "split_method": "parcel-disjoint chronological 60/20/20",
+  "zero_parcel_overlap": true,
+  "strict_chronology": true,
+  "partitions": {
+    "train": {
+      "unique_parcels": 600,
+      "raw_rows": 659,
+      "parcel_ids_sha256": "cdc23749adbd088f8af61f8045804c1ea212fb0c85ecffc3959691b9a2480d60",
+      "first_dispatch": "2026-01-01 08:00:00",
+      "last_dispatch": "2026-05-31 02:00:00"
+    },
+    "development": {
+      "unique_parcels": 200,
+      "raw_rows": 218,
+      "parcel_ids_sha256": "5c8d876d3885340482bcb057a1d922aacfe135277e837ccb5aea40e416e619ed",
+      "first_dispatch": "2026-05-31 08:00:00",
+      "last_dispatch": "2026-07-20 02:00:00"
+    },
+    "holdout": {
+      "unique_parcels": 200,
+      "raw_rows": 223,
+      "parcel_ids_sha256": "e69141cbd6fc7cd87294031ca816e55d601a83c34744d30df58c326e735b0c4b",
+      "first_dispatch": "2026-07-20 08:00:00",
+      "last_dispatch": "2026-09-08 02:00:00"
+    }
+  },
+  "holdout_policy": "Historical v1 holdout is frozen. Do not use it for model selection."
+}

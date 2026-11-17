@@ -45,7 +45,7 @@ def run_audit(mode):
             ),
             "AUD-PREPROC-001": find_out_of_train_fit_ids(
                 fit_record["fit_parcel_ids"],
-                train["parcel_id"],
+                random_train["parcel_id"],
             ),
         }
 
