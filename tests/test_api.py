@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 
 from scripts.train import train_and_save
 from modelrescue.api import app
-
+import hashlib
 
 VALID_REQUEST = {
     "depot_id": "D01",
@@ -20,6 +20,20 @@ VALID_REQUEST = {
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     train_and_save(tmp_path)
+
+    monkeypatch.setenv(
+        "MODELRESCUE_MODEL_SHA256",
+        hashlib.sha256(
+            (tmp_path / "model.joblib").read_bytes()
+        ).hexdigest(),
+    )
+    monkeypatch.setenv(
+        "MODELRESCUE_METADATA_SHA256",
+        hashlib.sha256(
+            (tmp_path / "metadata.json").read_bytes()
+        ).hexdigest(),
+    )
+
     monkeypatch.setenv(
         "MODELRESCUE_ARTIFACT_DIR", str(tmp_path)
     )

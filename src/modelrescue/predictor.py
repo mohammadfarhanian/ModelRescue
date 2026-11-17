@@ -1,21 +1,47 @@
 
-"""Load and serve a trusted, previously trained model."""
+"""Inference with verified model artifacts."""
 
+import hashlib
+import hmac
+import io
 import json
+import math
+import os
 from pathlib import Path
 
 import joblib
 import pandas as pd
 
 
+def load_verified_bytes(path, expected_hash):
+    if not expected_hash or len(expected_hash) != 64:
+        raise ValueError("Missing or invalid trusted SHA-256")
+
+    data = path.read_bytes()
+    actual_hash = hashlib.sha256(data).hexdigest()
+
+    if not hmac.compare_digest(actual_hash, expected_hash):
+        raise ValueError(f"Artifact integrity failure: {path.name}")
+
+    return data
+
+
 class ModelPredictor:
     def __init__(self, artifact_dir: Path):
-        metadata = json.loads(
-            (artifact_dir / "metadata.json").read_text()
+        model_bytes = load_verified_bytes(
+            artifact_dir / "model.joblib",
+            os.environ.get("MODELRESCUE_MODEL_SHA256"),
         )
-        model = joblib.load(
-            artifact_dir / "model.joblib"
+
+        metadata_bytes = load_verified_bytes(
+            artifact_dir / "metadata.json",
+            os.environ.get("MODELRESCUE_METADATA_SHA256"),
         )
+
+        metadata = json.loads(metadata_bytes)
+
+        # Deserialize only the exact bytes that passed verification.
+        model = joblib.load(io.BytesIO(model_bytes))
 
         features = metadata["features"]
 
@@ -33,9 +59,11 @@ class ModelPredictor:
             self.model.predict_proba(row)[0, 1]
         )
 
+        if not math.isfinite(probability) or not 0 <= probability <= 1:
+            raise ValueError("Model produced an invalid probability")
+
         return {
             "late_probability": probability,
             "model_version": self.version,
             "warnings": [],
         }
-
