@@ -16,8 +16,17 @@ class PredictionRequest(BaseModel):
 
     depot_id: str = Field(min_length=1)
     service_level: str = Field(min_length=1)
-    planned_distance_km: float = Field(gt=0)
-    parcel_weight_kg: float = Field(gt=0)
+    planned_distance_km: float = Field(
+        gt=0,
+        strict=True,
+        allow_inf_nan=False,
+    )
+
+    parcel_weight_kg: float = Field(
+        gt=0,
+        strict=True,
+        allow_inf_nan=False,
+    )
     promised_duration_min: int = Field(gt=0)
     dispatch_hour: int = Field(ge=0, le=23)
     dispatch_weekday: int = Field(ge=0, le=6)

@@ -83,3 +83,20 @@ def test_corrupted_artifact_is_not_served(
             "/predict", json=VALID_REQUEST
         ).status_code == 503
 
+
+@pytest.mark.parametrize(
+    "field",
+    ["planned_distance_km", "parcel_weight_kg"],
+)
+@pytest.mark.parametrize(
+    "value",
+    ["1e309", "NaN", "Infinity", "-Infinity"],
+)
+def test_rejects_invalid_numeric_values(client, field, value):
+    payload = {**VALID_REQUEST, field: value}
+
+    response = client.post("/predict", json=payload)
+
+    assert response.status_code == 422
+
+
