@@ -1,0 +1,11 @@
+{
+  "mode": "repaired",
+  "status": "PASS",
+  "checks": {
+    "no_forbidden_features": true,
+    "no_cross_split_overlap": true,
+    "no_duplicates": true,
+    "train_only_preprocessing": true,
+    "chronological_order": true
+  }
+}

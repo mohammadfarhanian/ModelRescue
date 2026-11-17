@@ -38,3 +38,19 @@ def run_invalid_reference(df: pd.DataFrame, seed: int) -> dict:
             "non-grouped random train/test split."
         ),
     }
+
+
+def demonstrate_global_preprocessing_fit(df):
+    """Intentionally INVALID: fit preprocessing before splitting."""
+    from sklearn.preprocessing import StandardScaler
+
+    rows = df.drop_duplicates(subset="parcel_id")
+    features = ["planned_distance_km", "parcel_weight_kg"]
+
+    scaler = StandardScaler()
+    scaler.fit(rows[features])
+
+    return {
+        "fit_parcel_ids": sorted(rows["parcel_id"].tolist()),
+        "feature_means": scaler.mean_.tolist(),
+    }

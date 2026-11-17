@@ -48,3 +48,8 @@ def build_audit_summary(
         "train_rows": len(train_ids),
         "test_rows": len(test_ids),
     }
+
+
+def find_out_of_train_fit_ids(fit_ids, train_ids):
+    """Find parcels used to fit preprocessing outside training."""
+    return sorted(set(fit_ids) - set(train_ids))
