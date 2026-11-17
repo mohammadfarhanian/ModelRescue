@@ -1,0 +1,26 @@
+
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8002:8000"
+    environment:
+      MODELRESCUE_APPROVED_MODELS: /app/configs/approved_models.json
+      MODELRESCUE_VERSIONS_DIR: /app/artifacts/versions
+      MODELRESCUE_ACTIVE_POINTER: /app/.runtime/active_model.json
+      MODELRESCUE_OPERATOR_TOKEN: ${MODELRESCUE_OPERATOR_TOKEN:-}
+    volumes:
+      - modelrescue_state:/app/.runtime
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  modelrescue_state:
