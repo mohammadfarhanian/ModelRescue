@@ -1,3 +1,5 @@
+> **Historical document:** This describes the initial project definition before implementation, not the current project state. See `README.md` and `docs/baseline_v1.md`.
+
 # ModelRescue — Case definition (Day 1, Task 1)
 
 **Status:** Working contract accepted to begin Day 1, Task 2; not an implemented or validated ML system.  

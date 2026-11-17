@@ -1,3 +1,5 @@
+> **Current status (2026-11-17):** The v1 final holdout has been evaluated and frozen. Earlier statements that the holdout was untouched describe the previous development stage. See `docs/baseline_v1.md`.
+
 # ModelRescue — engineering decisions
 
 - 2026-11-16: Use the approved Day 1 case definition: predict late delivery using only pre-dispatch features; all data is synthetic.

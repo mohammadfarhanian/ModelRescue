@@ -1,0 +1,27 @@
+{
+  "model_version": "v1",
+  "record_type": "post-evaluation provenance inventory",
+  "recorded_at_commit": "cd5458858e930e8a70775b6ab39a80916232b54d",
+  "synthetic_dataset": {
+    "seed": 2026,
+    "unique_parcels": 1000,
+    "train": 600,
+    "development": 200,
+    "holdout": 200
+  },
+  "evaluation_status": "completed",
+  "holdout_report": "reports/final_holdout.json",
+  "sha256": {
+    "artifacts/model.joblib": "f5c6ecdd4ee5a362ecc6073265e48656101d6865409c9a27564052d7c6285762",
+    "artifacts/metadata.json": "296fa979e5c1071570e01a0d3e50a0077a0649d1c27ee15fe17dc3493071b902",
+    "artifacts/versions/v1/model.joblib": "f5c6ecdd4ee5a362ecc6073265e48656101d6865409c9a27564052d7c6285762",
+    "artifacts/versions/v1/metadata.json": "296fa979e5c1071570e01a0d3e50a0077a0649d1c27ee15fe17dc3493071b902",
+    "reports/final_holdout.json": "ebcd443a3c2662c0972c9cac26d1fe28fbdf6354c05a8fef3b6a813564598faa",
+    "src/modelrescue/data.py": "0230064d46bb2766f0d54a159aeeade48be41992643b9511aadc8a3b92d16cf2",
+    "src/modelrescue/modeling.py": "f97d5ac33adc882a5f62b8e94195c459e22a9d641a5848a7fa94f2c0faf19dee",
+    "scripts/train.py": "1a6995f532d150c5db21dcd1ec4358d214969944b7b7863b623f0efd1c4d1811",
+    "scripts/evaluate_holdout.py": "a5683be2f93cba9e10aca7bc7c375baca483e6e7903c1b41e732783e4f626fac",
+    "requirements.txt": "0c56903034b0cb17c5da3466bd66a7b99572ccff44cb52c7db44b64e2ba21848"
+  },
+  "note": "Recorded after historical v1 evaluation. This is not a claim of original training-commit provenance."
+}
