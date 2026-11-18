@@ -23,4 +23,4 @@ def test_saved_model_predicts_identically(tmp_path):
     )
 
     assert saved_metadata == metadata
-    assert metadata["model_version"] == "v1"
+    assert metadata["model_version"] == tmp_path.name

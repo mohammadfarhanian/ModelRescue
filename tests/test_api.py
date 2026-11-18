@@ -53,7 +53,7 @@ def test_valid_prediction(client):
     result = response.json()
 
     assert 0 <= result["late_probability"] <= 1
-    assert result["model_version"] == "v1"
+    assert result["model_version"] == client.app.state.predictor.version
     assert isinstance(result["warnings"], list)
 
 
