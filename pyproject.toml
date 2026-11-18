@@ -1,0 +1,24 @@
+[project]
+name = "modelrescue"
+version = "0.1.0"
+description = "Synthetic ML failure analysis and recovery demonstration"
+requires-python = ">=3.14,<3.15"
+
+dependencies = [
+    "fastapi==0.163.1",
+    "uvicorn==0.54.0",
+    "numpy==2.5.5",
+    "pandas==3.1.1",
+    "scikit-learn==1.9.1",
+    "joblib==1.6.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "httpx==0.28.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14"]
+build-backend = "uv_build"
