@@ -14,6 +14,7 @@ RUN useradd --create-home --uid 10001 appuser
 
 COPY src/ src/
 COPY configs/ configs/
+COPY reports/legacy_audit.json reports/repaired_audit.json reports/
 COPY artifacts/versions/ artifacts/versions/
 
 RUN mkdir -p /app/.runtime \

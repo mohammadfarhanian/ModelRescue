@@ -131,7 +131,7 @@ def test_corrupted_active_model_can_be_recovered(rollback_env):
     )
 
     with TestClient(app) as client:
-        assert client.get("/health").status_code == 503
+        assert client.get("/ready").status_code == 503
 
         assert switch(client, "v1").status_code == 200
 

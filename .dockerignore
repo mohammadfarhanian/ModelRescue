@@ -11,3 +11,9 @@ data
 evaluations
 artifacts/model.joblib
 artifacts/metadata.json
+
+# Allow only the precomputed, synthetic audit evidence into the image.
+!reports/
+reports/*
+!reports/legacy_audit.json
+!reports/repaired_audit.json

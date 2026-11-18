@@ -43,7 +43,7 @@ def client(tmp_path, monkeypatch):
 
 
 def test_valid_prediction(client):
-    assert client.get("/health").json()["ready"] is True
+    assert client.get("/ready").json()["ready"] is True
 
     response = client.post(
         "/predict", json=VALID_REQUEST
@@ -90,7 +90,7 @@ def test_corrupted_artifact_is_not_served(
 
     with TestClient(app) as test_client:
         assert test_client.get(
-            "/health"
+            "/ready"
         ).status_code == 503
 
         assert test_client.post(

@@ -45,7 +45,7 @@ def test_modified_artifact_rejected_before_loading(
     )
 
     with TestClient(app) as client:
-        assert client.get("/health").status_code == 503
+        assert client.get("/ready").status_code == 503
         assert client.post("/predict", json={
             "depot_id": "D01",
             "service_level": "standard",
