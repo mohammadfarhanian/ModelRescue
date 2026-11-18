@@ -1,18 +1,21 @@
 
 FROM python:3.14-slim
+COPY --from=ghcr.io/astral-sh/uv:0.13.4 /uv /uvx /usr/local/bin/
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/src
 
 WORKDIR /app
+ENV PATH="/app/.venv/bin:$PATH"
 
-COPY requirements.txt .
-RUN python -m pip install --no-cache-dir -r requirements.txt
+COPY pyproject.toml uv.lock .python-version ./
+RUN uv sync --frozen --no-dev --no-install-project --python /usr/local/bin/python
 
 RUN useradd --create-home --uid 10001 appuser
 
 COPY src/ src/
+RUN uv sync --frozen --no-dev --python /usr/local/bin/python
 COPY configs/ configs/
 COPY reports/legacy_audit.json reports/repaired_audit.json reports/
 COPY artifacts/versions/ artifacts/versions/
