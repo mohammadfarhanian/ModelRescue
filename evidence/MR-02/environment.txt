@@ -1,0 +1,6 @@
+2026-11-18T12:40:54+01:00
+5b7f345b59c42f5d7b4178ff53822247131891bc
+Python 3.14.8
+scikit-learn: 1.9.1
+NAME                               IMAGE                            COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+modelrescue_day1_task2_red-api-1   modelrescue_day1_task2_red-api   "uvicorn modelrescue…"   api       3 minutes ago   Up 3 minutes (healthy)   127.0.0.1:8002->8000/tcp

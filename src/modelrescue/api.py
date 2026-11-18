@@ -248,7 +248,7 @@ def rollback(request: RollbackRequest, authorization: str | None = Header(defaul
 
 class MonitorRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    scenario: Literal["baseline", "shifted"]
+    scenario: Literal["baseline", "shifted", "frequency_shift", "numeric_missing"]
 
 
 @app.post("/v1/monitor/run")
