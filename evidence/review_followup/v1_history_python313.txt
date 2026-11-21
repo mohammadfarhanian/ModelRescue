@@ -1,0 +1,12 @@
+PASS: artifacts/model.joblib
+PASS: artifacts/metadata.json
+PASS: artifacts/versions/v1/model.joblib
+PASS: artifacts/versions/v1/metadata.json
+PASS: reports/final_holdout.json
+PASS: src/modelrescue/data.py
+PASS: src/modelrescue/modeling.py
+ARCHIVED: scripts/train.py
+PASS: scripts/evaluate_holdout.py
+PASS: requirements.txt
+
+PASS: 10 historical checksums verified

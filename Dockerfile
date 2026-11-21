@@ -1,5 +1,5 @@
 
-FROM python:3.14-slim
+FROM python:3.14.8-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13.4 /uv /uvx /usr/local/bin/
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

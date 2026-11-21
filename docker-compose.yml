@@ -3,7 +3,7 @@ services:
   api:
     build: .
     ports:
-      - "127.0.0.1:8002:8000"
+      - "127.0.0.1:${MODELRESCUE_HOST_PORT:-8002}:8000"
     environment:
       MODELRESCUE_APPROVED_MODELS: /app/configs/approved_models.json
       MODELRESCUE_VERSIONS_DIR: /app/artifacts/versions

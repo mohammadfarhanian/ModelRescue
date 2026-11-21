@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "kind": "ARCHIVED_V1_REPLAY_NOT_NEW_HOLDOUT",
+  "model_version": "v1",
+  "synthetic": true,
+  "metrics": {
+    "holdout_parcels": 200,
+    "late_parcels": 48,
+    "accuracy": 0.83,
+    "average_precision": 0.6671295672804289,
+    "roc_auc": 0.8935032894736842,
+    "brier": 0.1093642672970844,
+    "confusion_matrix": {
+      "tn": 140,
+      "fp": 12,
+      "fn": 22,
+      "tp": 26
+    }
+  },
+  "note": "Already-viewed v1 holdout; never use for new model selection"
+}

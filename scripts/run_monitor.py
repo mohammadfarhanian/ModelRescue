@@ -12,7 +12,7 @@ def main():
     parser.add_argument(
         "--scenario",
         required=True,
-        choices=["baseline", "shifted"],
+        choices=["baseline", "shifted", "frequency_shift", "numeric_missing"],
     )
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
