@@ -1,11 +1,20 @@
-
+# Python and local caches
 .venv/
 __pycache__/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-.venv/
-__pycache__/
-.pytest_cache/
-
+# Runtime-only local state and credentials
 .runtime/
 .env
+.env.*
+!.env.example
+
+# Local scratch artifacts / archives
+*.zip
+artifacts/candidates/
+evidence/ci-run/
+evaluations/performance/local_http.json
+evidence/owner_review/
+evidence/mmd_runs/

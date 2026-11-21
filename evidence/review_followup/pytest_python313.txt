@@ -1,0 +1,61 @@
+........................................................................ [ 80%]
+..................                                                       [100%]
+=============================== warnings summary ===============================
+tests/test_promotion_guards.py::test_unapproved_candidate_cannot_be_activated
+tests/test_release_helpers.py::test_archived_v1_metric_replay
+tests/test_rollback.py::test_rollback_requires_authorization
+tests/test_rollback.py::test_rollback_and_restart
+tests/test_rollback.py::test_rollback_and_restart
+tests/test_rollback.py::test_corrupted_active_model_can_be_recovered
+  /opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator OneHotEncoder from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/test_promotion_guards.py::test_unapproved_candidate_cannot_be_activated
+tests/test_release_helpers.py::test_archived_v1_metric_replay
+tests/test_rollback.py::test_rollback_requires_authorization
+tests/test_rollback.py::test_rollback_and_restart
+tests/test_rollback.py::test_rollback_and_restart
+tests/test_rollback.py::test_corrupted_active_model_can_be_recovered
+  /opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator StandardScaler from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/test_promotion_guards.py::test_unapproved_candidate_cannot_be_activated
+tests/test_release_helpers.py::test_archived_v1_metric_replay
+tests/test_rollback.py::test_rollback_requires_authorization
+tests/test_rollback.py::test_rollback_and_restart
+tests/test_rollback.py::test_rollback_and_restart
+tests/test_rollback.py::test_corrupted_active_model_can_be_recovered
+  /opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator ColumnTransformer from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/test_promotion_guards.py::test_unapproved_candidate_cannot_be_activated
+tests/test_release_helpers.py::test_archived_v1_metric_replay
+tests/test_rollback.py::test_rollback_requires_authorization
+tests/test_rollback.py::test_rollback_and_restart
+tests/test_rollback.py::test_rollback_and_restart
+tests/test_rollback.py::test_corrupted_active_model_can_be_recovered
+  /opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator LogisticRegression from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/test_promotion_guards.py::test_unapproved_candidate_cannot_be_activated
+tests/test_release_helpers.py::test_archived_v1_metric_replay
+tests/test_rollback.py::test_rollback_requires_authorization
+tests/test_rollback.py::test_rollback_and_restart
+tests/test_rollback.py::test_rollback_and_restart
+tests/test_rollback.py::test_corrupted_active_model_can_be_recovered
+  /opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator Pipeline from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/test_rollback.py::test_rollback_and_restart
+tests/test_rollback.py::test_rollback_and_restart
+  /opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator DummyClassifier from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+90 passed, 32 warnings in 9.83s

@@ -51,33 +51,34 @@ Full result: `reports/final_holdout.json`
 **Limitations:** Data is synthetic. These metrics do not
 establish performance on real-world delivery operations.
 
-## Run locally
-
-Requires Python 3.14 and uv.
+## Quick start — Docker (recommended)
 
 ```bash
-uv venv
-uv pip install -r requirements.txt
-PYTHONPATH=src python -m pytest -q
+docker compose up --build -d
+python scripts/wait_for_ready.py
+curl --fail-with-body http://127.0.0.1:8002/ready
 ```
 
-Train a model:
+The readiness helper retries while the container boots and fails with a clear timeout. See the [full startup guide](docs/startup.md)
+for Docker, direct Python 3.14/uv, API examples, trusted registry and shutdown.
+
+Run the pinned local reviewer check with one command:
 
 ```bash
-PYTHONPATH=src python scripts/train.py
+bash scripts/review_package.sh
 ```
 
-Start the prediction API:
+For exact external Docker/CI checks, see [reviewer quickcheck](docs/reviewer_quickcheck.md).
 
-```bash
-PYTHONPATH=src uvicorn modelrescue.api:app --port 8000
-```
+For one-command **pinned and isolated Docker evidence**, run `bash scripts/collect_mmd_evidence.sh` on an Ubuntu machine with Docker. See [limitations](KNOWN_LIMITATIONS.md) and the [proposed MMD scope decision](docs/scope_decision_mmd.md) (approval pending).
 
-Open `http://127.0.0.1:8000/docs` to try predictions.
+**Never** run `python scripts/train.py` without explicitly named *new* candidate
+arguments. Frozen v1 and its historical holdout must remain unchanged.
+Use [candidate inspection](scripts/check_candidate.py) for development-only
+artifacts; this does **not** approve them for serving.
 
-The API exposes:
-- `GET /health`
-- `POST /predict`
+See the [forensic case study](docs/case_study.md), [architecture](docs/architecture.md),
+[operator runbook](docs/operator_runbook.md), and [release acceptance](reports/release_acceptance.md).
 
 ## Model inputs
 
@@ -111,3 +112,12 @@ production delivery prediction service.
 
 Model rollback is manual. Drift monitoring is basic,
 and there is no automated retraining system.
+
+## For clients and independent reviewers
+
+- [Client-facing project summary](docs/upwork_portfolio.md)
+- [Final acceptance checklist](docs/finish_checklist.md)
+- [Recording guide](docs/recording_checklist.md)
+
+**Publication status:** not yet accepted for public client-facing release; genuine CI,
+Docker/host evidence, the owner-selected license and a real recording remain required.

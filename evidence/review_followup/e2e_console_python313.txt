@@ -1,0 +1,52 @@
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator OneHotEncoder from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator StandardScaler from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator ColumnTransformer from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator LogisticRegression from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator Pipeline from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+PASS: artifacts/model.joblib
+PASS: artifacts/metadata.json
+PASS: artifacts/versions/v1/model.joblib
+PASS: artifacts/versions/v1/metadata.json
+PASS: reports/final_holdout.json
+PASS: src/modelrescue/data.py
+PASS: src/modelrescue/modeling.py
+ARCHIVED: scripts/train.py
+PASS: scripts/evaluate_holdout.py
+PASS: requirements.txt
+
+PASS: 10 historical checksums verified
+PASS: artifacts/model.joblib
+PASS: artifacts/metadata.json
+PASS: artifacts/versions/v1/model.joblib
+PASS: artifacts/versions/v1/metadata.json
+PASS: reports/final_holdout.json
+PASS: src/modelrescue/data.py
+PASS: src/modelrescue/modeling.py
+ARCHIVED: scripts/train.py
+PASS: scripts/evaluate_holdout.py
+PASS: requirements.txt
+
+PASS: 10 historical checksums verified
+PASS: artifacts/model.joblib
+PASS: artifacts/metadata.json
+PASS: artifacts/versions/v1/model.joblib
+PASS: artifacts/versions/v1/metadata.json
+PASS: reports/final_holdout.json
+PASS: src/modelrescue/data.py
+PASS: src/modelrescue/modeling.py
+ARCHIVED: scripts/train.py
+PASS: scripts/evaluate_holdout.py
+PASS: requirements.txt
+
+PASS: 10 historical checksums verified
+PASS: 20 E2E checks; evidence: /tmp/modelrescue_review_followup_e2e.json
