@@ -13,24 +13,17 @@ from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
 
+from modelrescue.contracts import (
+    FEATURE_CONTRACT,
+    PredictionRequest,
+    UnsupportedServiceLevel,
+    prediction_quality_flags,
+)
 from modelrescue.monitoring import run_monitor_scenario
 from modelrescue.predictor import ModelPredictor
 from modelrescue.versioning import ModelManager
 
 logger = logging.getLogger(__name__)
-FEATURE_CONTRACT = "pre_dispatch_v1"
-
-# Synthetic demo bounds, not operational limits for real delivery services.
-class PredictionRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    depot_id: str = Field(min_length=1, max_length=32, pattern=r"^[A-Za-z][A-Za-z0-9_-]*$")
-    service_level: str = Field(min_length=1, max_length=32, pattern=r"^[a-z][a-z0-9_-]*$")
-    planned_distance_km: float = Field(gt=0, le=1000, strict=True, allow_inf_nan=False)
-    parcel_weight_kg: float = Field(gt=0, le=100, strict=True, allow_inf_nan=False)
-    promised_duration_min: int = Field(gt=0, le=2880, strict=True)
-    dispatch_hour: int = Field(ge=0, le=23, strict=True)
-    dispatch_weekday: int = Field(ge=0, le=6, strict=True)
 
 
 @asynccontextmanager
@@ -67,29 +60,6 @@ def _active_predictor():
     return predictor
 
 
-def _categories_from_model(predictor, feature_name):
-    """Read the fitted encoder's vocabulary; do not infer it from user input."""
-    model = getattr(predictor, "model", None)
-    steps = getattr(model, "named_steps", {})
-    preprocess = steps.get("preprocess") if hasattr(steps, "get") else None
-    if preprocess is None:
-        return None
-    for _, transformer, columns in getattr(preprocess, "transformers_", []):
-        if not isinstance(columns, (list, tuple)) or feature_name not in columns:
-            continue
-        encoder = transformer
-        if hasattr(transformer, "named_steps"):
-            encoder = next(
-                (step for step in transformer.named_steps.values() if hasattr(step, "categories_")),
-                None,
-            )
-        if encoder is None or not hasattr(encoder, "categories_"):
-            continue
-        index = list(columns).index(feature_name)
-        return {str(value) for value in encoder.categories_[index]}
-    return None
-
-
 @app.get("/health")
 def health():
     """Process liveness is independent of model state."""
@@ -106,20 +76,14 @@ def _predict_impl(request: PredictionRequest):
     predictor = _active_predictor()
     values = request.model_dump()
 
-    # Reject service categories that were not fitted in the approved model.
-    fitted_levels = _categories_from_model(predictor, "service_level")
-    if fitted_levels is None:
-        # This fixed demo policy also covers the intentionally simple Dummy fallback.
-        fitted_levels = {"standard", "express"}
-    if request.service_level not in fitted_levels:
-        raise HTTPException(status_code=422, detail="Unsupported service_level")
-
-    quality_flags = []
-    fitted_depots = _categories_from_model(predictor, "depot_id")
-    if fitted_depots is None:
-        quality_flags.append("depot_vocabulary_unavailable")
-    elif request.depot_id not in fitted_depots:
-        quality_flags.append("unseen_depot")
+    try:
+        quality_flags = prediction_quality_flags(
+            predictor, values
+        )
+    except UnsupportedServiceLevel as exc:
+        raise HTTPException(
+            status_code=422, detail=str(exc)
+        ) from exc
 
     try:
         raw = predictor.predict(values)

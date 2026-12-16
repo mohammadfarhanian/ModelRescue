@@ -12,6 +12,11 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
+from modelrescue.contracts import (
+    PredictionRequest,
+    prediction_quality_flags,
+)
+
 
 def load_verified_bytes(path, expected_hash):
     if not expected_hash or len(expected_hash) != 64:
@@ -53,6 +58,14 @@ class ModelPredictor:
         self.version = metadata["model_version"]
 
     def predict(self, values: dict) -> dict:
+        values = PredictionRequest.model_validate(
+            values
+        ).model_dump()
+
+        quality_flags = prediction_quality_flags(
+            self, values
+        )
+
         row = pd.DataFrame([values])[self.features]
 
         probability = float(
@@ -65,5 +78,5 @@ class ModelPredictor:
         return {
             "late_probability": probability,
             "model_version": self.version,
-            "warnings": [],
+            "warnings": quality_flags,
         }
