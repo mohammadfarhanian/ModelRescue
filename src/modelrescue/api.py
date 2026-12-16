@@ -45,7 +45,6 @@ async def lifespan(app: FastAPI):
                 versions_dir=os.getenv("MODELRESCUE_VERSIONS_DIR", "artifacts/versions"),
                 active_pointer=os.getenv("MODELRESCUE_ACTIVE_POINTER", ".runtime/active_model.json"),
             )
-            app.state.predictor = app.state.manager.predictor
         else:
             app.state.predictor = ModelPredictor(artifact_dir)
     except Exception:
@@ -58,7 +57,11 @@ app = FastAPI(lifespan=lifespan)
 
 
 def _active_predictor():
-    predictor = getattr(app.state, "predictor", None)
+    manager = getattr(app.state, "manager", None)
+    if manager is not None:
+        predictor = manager.snapshot()
+    else:
+        predictor = getattr(app.state, "predictor", None)
     if predictor is None:
         raise HTTPException(status_code=503, detail="Model unavailable")
     return predictor
@@ -214,11 +217,17 @@ class RollbackRequest(BaseModel):
 @app.get("/v1/models/current")
 def current_model():
     manager = getattr(app.state, "manager", None)
-    if manager is None or manager.predictor is None:
+    if manager is None:
         raise HTTPException(503, "Model unavailable")
+
+    predictor = manager.snapshot()
+    if predictor is None:
+        raise HTTPException(503, "Model unavailable")
+
+    version = predictor.version
     return {
-        "active_version": manager.version,
-        "model_sha256": manager.approved[manager.version]["model_sha256"],
+        "active_version": version,
+        "model_sha256": manager.approved[version]["model_sha256"],
         "feature_contract": FEATURE_CONTRACT,
     }
 
@@ -242,7 +251,6 @@ def rollback(request: RollbackRequest, authorization: str | None = Header(defaul
     except Exception:
         logger.exception("Rollback activation failed")
         raise HTTPException(503, "Model activation failed")
-    app.state.predictor = manager.predictor
     return result
 
 

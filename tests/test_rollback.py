@@ -140,3 +140,266 @@ def test_corrupted_active_model_can_be_recovered(rollback_env):
             "/v1/models/current"
         ).json()["active_version"] == "v1"
 
+
+
+def test_activation_state_is_consistent(rollback_env, monkeypatch):
+    """Serving and reporting must share one authoritative model state."""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    activated = Event()
+    release = Event()
+
+    with TestClient(app) as client:
+        manager = app.state.manager
+        original_activate = manager.activate
+
+        def paused_activate(version):
+            result = original_activate(version)
+
+            # The manager has completed activation and released its lock.
+            # Pause before the API handler continues.
+            activated.set()
+
+            if not release.wait(timeout=15):
+                raise RuntimeError("Activation test synchronization timed out")
+
+            return result
+
+        monkeypatch.setattr(manager, "activate", paused_activate)
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(
+                switch, client, "demo-dummy-v0"
+            )
+
+            try:
+                assert activated.wait(timeout=15), (
+                    "Manager did not complete activation"
+                )
+
+                current = client.get("/v1/models/current")
+                ready = client.get("/ready")
+                prediction = client.post(
+                    "/v1/predict-delay", json=VALID
+                )
+
+                assert current.status_code == 200
+                assert ready.status_code == 200
+                assert prediction.status_code == 200
+
+                observed = {
+                    "current": current.json()["active_version"],
+                    "ready": ready.json()["model_version"],
+                    "prediction": prediction.json()["model_version"],
+                }
+
+            finally:
+                release.set()
+
+            response = future.result(timeout=15)
+            assert response.status_code == 200
+
+        assert observed == {
+            "current": "demo-dummy-v0",
+            "ready": "demo-dummy-v0",
+            "prediction": "demo-dummy-v0",
+        }, observed
+
+        assert switch(client, "v1").status_code == 200
+
+
+@pytest.mark.parametrize(
+    "failure",
+    ["corrupted_candidate", "pointer_replace"],
+)
+def test_failed_activation_preserves_state(
+    rollback_env, monkeypatch, failure
+):
+    """Failed activation must preserve memory and persisted state."""
+    root, pointer = rollback_env
+
+    with TestClient(app) as client:
+        assert switch(client, "v1").status_code == 200
+
+        manager = app.state.manager
+        original = manager.snapshot()
+        original_pointer = pointer.read_bytes()
+        original_current = client.get(
+            "/v1/models/current"
+        ).json()
+
+        with monkeypatch.context() as patch:
+            if failure == "corrupted_candidate":
+                (
+                    root / "demo-dummy-v0" / "model.joblib"
+                ).write_bytes(b"corrupted candidate")
+            else:
+                def fail_replace(source, destination):
+                    raise OSError("Simulated pointer replacement failure")
+
+                patch.setattr(
+                    "modelrescue.versioning.os.replace",
+                    fail_replace,
+                )
+
+            response = switch(client, "demo-dummy-v0")
+            assert response.status_code == 503
+
+        assert manager.snapshot() is original
+        assert pointer.read_bytes() == original_pointer
+
+        assert client.get(
+            "/v1/models/current"
+        ).json() == original_current
+
+        assert client.get("/ready").json() == {
+            "ready": True,
+            "model_version": "v1",
+        }
+
+        prediction = client.post(
+            "/v1/predict-delay", json=VALID
+        )
+        assert prediction.status_code == 200
+        assert prediction.json()["model_version"] == "v1"
+
+        assert not list(pointer.parent.glob("*.tmp"))
+
+    # Persistence must still select the previous model on restart.
+    with TestClient(app) as client:
+        assert client.get("/ready").json() == {
+            "ready": True,
+            "model_version": "v1",
+        }
+
+
+def test_inflight_prediction_retains_model_snapshot(
+    rollback_env, monkeypatch
+):
+    """An ongoing prediction must report the model it actually used."""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    started = Event()
+    release = Event()
+
+    with TestClient(app) as client:
+        predictor = app.state.manager.snapshot()
+        original_predict = predictor.predict
+        expected = original_predict(VALID)
+
+        def paused_predict(values):
+            started.set()
+
+            if not release.wait(timeout=15):
+                raise RuntimeError("Prediction synchronization timed out")
+
+            return original_predict(values)
+
+        monkeypatch.setattr(
+            predictor, "predict", paused_predict
+        )
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(
+                client.post,
+                "/v1/predict-delay",
+                json=VALID,
+            )
+
+            try:
+                assert started.wait(timeout=15)
+
+                response = switch(client, "demo-dummy-v0")
+                assert response.status_code == 200
+
+                assert client.get("/ready").json() == {
+                    "ready": True,
+                    "model_version": "demo-dummy-v0",
+                }
+
+                new_prediction = client.post(
+                    "/v1/predict-delay", json=VALID
+                )
+                assert new_prediction.status_code == 200
+                assert (
+                    new_prediction.json()["model_version"]
+                    == "demo-dummy-v0"
+                )
+            finally:
+                release.set()
+
+            old_prediction = future.result(timeout=15)
+
+        assert old_prediction.status_code == 200
+        body = old_prediction.json()
+
+        assert body["model_version"] == "v1"
+        assert body["late_probability"] == pytest.approx(
+            expected["late_probability"]
+        )
+
+
+def test_overlapping_activations_preserve_latest_state(
+    rollback_env, monkeypatch
+):
+    """An earlier rollback response cannot overwrite a later activation."""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    first_activated = Event()
+    release = Event()
+
+    with TestClient(app) as client:
+        manager = app.state.manager
+        original_activate = manager.activate
+
+        def paused_activate(version):
+            result = original_activate(version)
+
+            if version == "demo-dummy-v0":
+                first_activated.set()
+
+                if not release.wait(timeout=15):
+                    raise RuntimeError("Activation synchronization timed out")
+
+            return result
+
+        monkeypatch.setattr(
+            manager, "activate", paused_activate
+        )
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(
+                switch, client, "demo-dummy-v0"
+            )
+
+            try:
+                assert first_activated.wait(timeout=15)
+
+                second = switch(client, "v1")
+                assert second.status_code == 200
+                assert second.json()["active_version"] == "v1"
+            finally:
+                release.set()
+
+            first = future.result(timeout=15)
+
+        assert first.status_code == 200
+        assert first.json()["active_version"] == "demo-dummy-v0"
+
+        current = client.get("/v1/models/current").json()
+        ready = client.get("/ready").json()
+        prediction = client.post(
+            "/v1/predict-delay", json=VALID
+        ).json()
+
+        assert current["active_version"] == "v1"
+        assert ready["model_version"] == "v1"
+        assert prediction["model_version"] == "v1"
+
+        _, pointer = rollback_env
+        assert json.loads(pointer.read_text()) == {
+            "version": "v1"
+        }

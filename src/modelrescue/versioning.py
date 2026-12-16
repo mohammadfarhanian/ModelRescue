@@ -3,6 +3,7 @@
 import json
 import logging
 import os
+import tempfile
 import threading
 from pathlib import Path
 
@@ -53,6 +54,15 @@ class ModelManager:
 
         return predictor
 
+    def snapshot(self) -> ModelPredictor | None:
+        """Return the active predictor under the activation lock.
+
+        The caller retains this predictor for the entire request,
+        even if another model is activated during inference.
+        """
+        with self.lock:
+            return self.predictor
+
     def activate(self, version):
         with self.lock:
             # Verify and load before changing the active version.
@@ -62,16 +72,27 @@ class ModelManager:
                 parents=True, exist_ok=True
             )
 
-            temporary = self.active_pointer.with_name(
-                self.active_pointer.name + ".tmp"
-            )
+            temporary = None
+            try:
+                with tempfile.NamedTemporaryFile(
+                    mode="w",
+                    encoding="utf-8",
+                    dir=self.active_pointer.parent,
+                    prefix=f".{self.active_pointer.name}.",
+                    suffix=".tmp",
+                    delete=False,
+                ) as handle:
+                    temporary = Path(handle.name)
+                    handle.write(
+                        json.dumps({"version": version}) + "\n"
+                    )
 
-            temporary.write_text(
-                json.dumps({"version": version}) + "\n"
-            )
-
-            # Persist the new selection atomically.
-            os.replace(temporary, self.active_pointer)
+                # Persist the selection before changing memory state.
+                os.replace(temporary, self.active_pointer)
+                temporary = None
+            finally:
+                if temporary is not None:
+                    temporary.unlink(missing_ok=True)
 
             old_version = self.version
             self.predictor = candidate
