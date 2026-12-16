@@ -1,5 +1,7 @@
 # ModelRescue
 
+[![ModelRescue CI](https://github.com/mohammadfarhanian/ModelRescue/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mohammadfarhanian/ModelRescue/actions/workflows/ci.yml)
+
 **Machine learning auditing, leakage prevention and reliable model serving.**
 
 ModelRescue is a reproducible synthetic case study: diagnose an apparently perfect but invalid delivery-delay model, repair the evaluation protocol, and deliver a validated prediction API with input-drift diagnostics and controlled model recovery.

@@ -4,7 +4,7 @@ Review date: 2026-12-16
 
 ## Status
 
-The synthetic portfolio implementation has passed local engineering and isolated Docker verification. Final documentation/package inventory, clean-checkout verification and remote CI for the cleanup revision remain separate gates. This is not production readiness, full commercial specification acceptance or public publication authorization.
+The synthetic portfolio implementation has passed local engineering and isolated Docker verification. Final documentation, package inventory and clean-checkout verification passed at commit 8335f23. Remote CI verification remains outstanding. This is not production readiness, full commercial specification acceptance or public publication authorization.
 
 ## Historical release
 
@@ -31,7 +31,7 @@ Original main: `215f438bfa6d8e496535f4b711d7312be084ac68`. The original baseline
 | Figure regeneration | Byte-identical across two local runs |
 | Live API screenshots | Four observed responses; not a video |
 
-The benchmark used concurrency four and five warmups. The predeclared local-demo gate was zero errors and p95 below 1,000 ms. It passed; this is not a production SLA. Raw benchmark and smoke reports should be retained under `evidence/release/docker/` with their actual revision provenance.
+The benchmark used concurrency four and five warmups. The predeclared local-demo gate was zero errors and p95 below 1,000 ms. It passed; this is not a production SLA. Raw benchmark and smoke reports are retained under `evidence/release/docker/` with their actual revision provenance.
 
 ## Frozen science
 
@@ -39,8 +39,8 @@ The benchmark used concurrency four and five warmups. The predeclared local-demo
 
 ## Remaining gates
 
-- [ ] Final documentation links and visual provenance checks
-- [ ] Final package inventory and clean-checkout verification
+- [x] Final documentation links and visual provenance checks
+- [x] Final package inventory and clean-checkout verification
 - [ ] Successful GitHub Actions run for the cleanup revision
 
 Separate owner decisions: publication visibility, license and redistribution rights, genuine video recording, commercial scope approval. These remain outstanding and are not implied by passing technical checks. Original intermediate reviews are available in Git history.
