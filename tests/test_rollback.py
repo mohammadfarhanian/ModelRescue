@@ -340,3 +340,28 @@ def test_overlapping_activations_preserve_latest_state(rollback_env, monkeypatch
 
         _, pointer = rollback_env
         assert json.loads(pointer.read_text()) == {"version": "v1"}
+
+
+def test_monitoring_reference_is_not_active_serving_model(
+    rollback_env,
+):
+    with TestClient(app) as client:
+        assert switch(client, "demo-dummy-v0").status_code == 200
+
+        current = client.get("/v1/models/current").json()
+
+        assert current["active_version"] == "demo-dummy-v0"
+
+        response = client.post(
+            "/v1/monitor/run",
+            json={"scenario": "baseline"},
+        )
+
+        assert response.status_code == 200
+
+        report = response.json()
+
+        assert report["reference_model_version"] == "v1"
+        assert report["serving_model_evaluated"] is False
+        assert report["monitoring_scope"] == "synthetic_scenario"
+        assert report["status"] == "OK"
