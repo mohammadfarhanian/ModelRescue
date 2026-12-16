@@ -21,6 +21,9 @@ dev = [
     "httpx==0.28.1",
     "ruff>=0.17.7",
 ]
+visuals = [
+    "matplotlib>=3.11.2",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.4,<0.14"]
