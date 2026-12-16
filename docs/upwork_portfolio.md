@@ -13,7 +13,7 @@ A deliberately flawed delivery-delay model appeared to achieve perfect accuracy 
 - The invalid legacy 100% score is reproduced and labeled **INVALID**, never advertised as real-world performance.
 - The historical corrected Logistic Regression evaluation used 200 synthetic parcels with accuracy **0.83**, AP **0.6671**, AUROC **0.8935**, and Brier **0.1094**. This result is archival, not an untouched new holdout, and is **not numerically comparable** with the legacy score.
 - The API rejects outcome-only fields and unapproved model artifacts, reports the active model version, detects synthetic input drift and missingness, and supports operator-controlled fallback/restore.
-- Test, model-identity, metric-replay and real-HTTP demonstrations can be rerun with the documented locked environment; links to genuine Docker/CI proof must be added only after successful runs.
+- Test, model-identity, metric-replay and real-HTTP demonstrations can be rerun with the documented locked environment; genuine Docker and CI evidence is linked below.
 
 **The business lesson**
 
@@ -28,7 +28,9 @@ A model's reported score can be useless if features were unavailable at predicti
 - [Historical v1 evidence](../evaluations/v1/manifest.json)
 - [Release limitations](../KNOWN_LIMITATIONS.md)
 - Recording: **NOT YET AVAILABLE** — replace this line with an actual recording URL after making and checking it.
-- [Historical successful CI](https://github.com/mohammadfarhanian/ModelRescue/actions/runs/44922757668). Verification of the cleanup revision is tracked in the current release report.
+- [Successful cleanup CI](https://github.com/mohammadfarhanian/ModelRescue/actions/runs/49770481324)
+- [Local Docker evidence](../evidence/release/docker/)
+- [Release verification](../reports/release_acceptance.md)
 
 **Claims to avoid**
 

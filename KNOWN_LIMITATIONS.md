@@ -38,8 +38,9 @@
 The historical November 21, 2026 GitHub Actions execution
 successfully verified the previous release, including Docker.
 
-The current cleanup revision requires its own final local,
-Docker and GitHub Actions verification.
+The cleanup implementation passed local, Docker and GitHub
+Actions verification. See the release report for exact
+tested revisions and evidence.
 
 Technical portfolio readiness does not establish commercial
 acceptance, redistribution rights or public publication approval.

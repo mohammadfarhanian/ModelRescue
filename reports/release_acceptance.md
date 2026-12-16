@@ -4,7 +4,7 @@ Review date: 2026-12-16
 
 ## Status
 
-The synthetic portfolio implementation has passed local engineering and isolated Docker verification. Final documentation, package inventory and clean-checkout verification passed at commit 8335f23. Remote CI verification remains outstanding. This is not production readiness, full commercial specification acceptance or public publication authorization.
+The synthetic portfolio implementation has passed local engineering and isolated Docker verification. Final documentation, package inventory and clean-checkout verification passed at commit 8335f23. Both push and pull-request CI workflows passed at commit cedb21c978408255339c04a1536261fd98636045. This is not production readiness, full commercial specification acceptance or public publication authorization.
 
 ## Historical release
 
@@ -41,6 +41,8 @@ The benchmark used concurrency four and five warmups. The predeclared local-demo
 
 - [x] Final documentation links and visual provenance checks
 - [x] Final package inventory and clean-checkout verification
-- [ ] Successful GitHub Actions run for the cleanup revision
+- [x] Successful GitHub Actions runs for the cleanup revision
+  - [Push CI](https://github.com/mohammadfarhanian/ModelRescue/actions/runs/49770481324)
+  - [Pull request CI](https://github.com/mohammadfarhanian/ModelRescue/actions/runs/49770515649)
 
 Separate owner decisions: publication visibility, license and redistribution rights, genuine video recording, commercial scope approval. These remain outstanding and are not implied by passing technical checks. Original intermediate reviews are available in Git history.
