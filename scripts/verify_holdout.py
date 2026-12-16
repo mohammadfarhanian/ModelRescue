@@ -9,10 +9,12 @@ import json
 import math
 from pathlib import Path
 
-import numpy as np
 from sklearn.metrics import (
-    accuracy_score, average_precision_score, brier_score_loss,
-    confusion_matrix, roc_auc_score,
+    accuracy_score,
+    average_precision_score,
+    brier_score_loss,
+    confusion_matrix,
+    roc_auc_score,
 )
 
 from modelrescue.data import generate_delivery_data
@@ -51,25 +53,39 @@ def verify_holdout(root: Path = ROOT) -> dict:
         "average_precision": float(average_precision_score(labels, scores)),
         "roc_auc": float(roc_auc_score(labels, scores)),
         "brier": float(brier_score_loss(labels, scores)),
-        "confusion_matrix": {"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)},
+        "confusion_matrix": {
+            "tn": int(tn),
+            "fp": int(fp),
+            "fn": int(fn),
+            "tp": int(tp),
+        },
     }
     historical = json.loads((root / "reports/final_holdout.json").read_text())
     for key, value in observed.items():
         expected = historical[key]
         if isinstance(value, float):
-            assert math.isclose(value, expected, rel_tol=0, abs_tol=1e-9), (key, value, expected)
+            assert math.isclose(value, expected, rel_tol=0, abs_tol=1e-9), (
+                key,
+                value,
+                expected,
+            )
         else:
             assert value == expected, (key, value, expected)
     return {
-        "status": "PASS", "kind": "ARCHIVED_V1_REPLAY_NOT_NEW_HOLDOUT",
-        "model_version": "v1", "synthetic": True,
-        "metrics": observed, "note": "Already-viewed v1 holdout; never use for new model selection",
+        "status": "PASS",
+        "kind": "ARCHIVED_V1_REPLAY_NOT_NEW_HOLDOUT",
+        "model_version": "v1",
+        "synthetic": True,
+        "metrics": observed,
+        "note": "Already-viewed v1 holdout; never use for new model selection",
     }
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out", type=Path, help="Optional nonhistorical JSON output path")
+    parser.add_argument(
+        "--out", type=Path, help="Optional nonhistorical JSON output path"
+    )
     args = parser.parse_args()
     result = verify_holdout()
     print(json.dumps(result, indent=2))

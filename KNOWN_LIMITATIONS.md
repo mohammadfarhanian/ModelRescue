@@ -1,15 +1,53 @@
-# Known limitations and release status
+# Known limitations
 
-**Status: NOT ACCEPTED.** ModelRescue is a synthetic local learning/portfolio demonstration; it has not demonstrated real-world delivery forecasting quality or client outcomes.
+## Scientific limitations
 
-- The legacy 100% score is invalid because of post-outcome leakage. It **cannot** be used as a numerical comparator to the v1 83% archived holdout result.
-- v1 holdout is historical and already viewed, not a newly protected blind test. v1 chronological parcel-safe splits cross dispatch-week boundaries; no independent week-disjoint v2 evaluation exists.
-- v1 trained on 1,000 synthetic parcels, not the originally proposed 20k–80k, and no route/weather model features or full feature-availability/label-integrity audit are established.
-- No fair CatBoost comparison, new holdout, stress-evaluation manifest, or statistically justified accuracy uncertainty interval exists.
-- Monitoring is a bounded unlabeled synthetic scenario detector; fixed KS/TVD/missingness thresholds have not been production calibrated. Input drift is **not proof** of reduced predictive accuracy.
-- `demo-dummy-v0` is an intentionally weak teaching fallback, not a comparable approved production predecessor.
-- The API binds to localhost and is not a secure public multi-tenant serving system. An operator token only protects the demo rollback action.
-- Owner-approved licensing/rights, genuine recording, live remote CI and pinned Docker evidence must be supplied externally before a marketable MMD is accepted.
-- Optional advanced registry UI/canary/staging extensions are excluded from MMD scope.
+- All data and business scenarios are synthetic.
+- The deliberately invalid legacy 100% accuracy is not a
+  valid estimate of predictive performance.
+- The legacy result and the corrected historical 83% holdout
+  accuracy are not directly comparable.
+- The v1 dataset contains 1,000 unique parcels, of which
+  600 were used for training.
+- The 200-parcel holdout has already been evaluated.
+  Historical replay is not a new independent evaluation.
+- Chronological parcel-disjoint splitting does not guarantee
+  dispatch-week-disjoint partitions.
+- No new blind evaluation, protected stress test, CatBoost
+  comparison or externally validated calibration is claimed.
 
-See `docs/scope_decision_mmd.md` for proposed reductions **awaiting owner approval** and `reports/release_acceptance.md` for current gate status.
+## Engineering limitations
+
+- The application is intended for local demonstration.
+- Model activation is designed for a single serving process,
+  not distributed model management.
+- The approved dummy fallback is an intentionally weak
+  teaching example, not a production recovery recommendation.
+- SHA-256 integrity verification requires a trusted registry.
+  Joblib artifacts must never be accepted from untrusted sources.
+- Monitoring uses predefined synthetic windows and fixed
+  thresholds rather than live production traffic.
+- Input drift does not prove a reduction in predictive accuracy.
+- There is no automatic retraining, automatic rollback,
+  public multi-tenant authentication or production SLA.
+- The pinned test environment currently emits one existing
+  Starlette/httpx deprecation warning.
+
+## Release boundaries
+
+The historical November 21, 2026 GitHub Actions execution
+successfully verified the previous release, including Docker.
+
+The cleanup implementation passed local, Docker and GitHub
+Actions verification. See the release report for exact
+tested revisions and evidence.
+
+Technical portfolio readiness does not establish commercial
+acceptance, redistribution rights or public publication approval.
+
+An owner-approved license and publication decision have not
+been supplied. A genuine screen recording is not yet included.
+
+See reports/release_acceptance.md for current verification
+status and docs/scope_decision_mmd.md for historical proposed
+commercial scope reductions.

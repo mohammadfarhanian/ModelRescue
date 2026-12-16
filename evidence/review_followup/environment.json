@@ -1,8 +1,0 @@
-{
-  "recorded_utc": "2026-11-18T13:27:33.707831+00:00",
-  "python": "3.13.5",
-  "scikit_learn": "1.8.0",
-  "scipy": "1.17.0",
-  "os": "Linux-6.18.57-x86_64-with-glibc2.41",
-  "limitations": "Non-pinned Python 3.13 and scikit-learn 1.8 local environment; 32 compatibility warnings; no local Docker or remote GitHub Actions verification."
-}

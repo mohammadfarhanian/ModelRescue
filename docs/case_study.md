@@ -23,4 +23,4 @@ The archived v1 Logistic Regression uses seven pre-dispatch inputs, distinct par
 
 ## What this does NOT prove
 
-No actual client impact, delivery performance, production SLA, blind new holdout, numerical gain versus 100%, CatBoost comparison, official external CI run or owner-approved license has been established by the case study. See [architecture](architecture.md), [startup](startup.md), [model card](model_card_v1.md) and [acceptance ledger](../reports/release_acceptance.md).
+No actual client impact, delivery performance, production SLA, blind new holdout, numerical gain versus 100%, CatBoost comparison, production validation or owner-approved license has been established by the case study. See [architecture](architecture.md), [startup](startup.md), [model card](model_card_v1.md) and [acceptance ledger](../reports/release_acceptance.md).

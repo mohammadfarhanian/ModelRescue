@@ -1,20 +1,46 @@
 #!/usr/bin/env bash
-# Read-only local review: does not train or overwrite the archived v1 model.
+# Local verification without modifying historical model artifacts.
 set -euo pipefail
+
 cd "$(dirname "$0")/.."
+
 mkdir -p evidence/owner_review
+OUT="$(mktemp -d evidence/owner_review/run.XXXXXX)"
 
-uv sync --frozen
-PYTHONPATH=src:. uv run --frozen python - <<'PY'
-import platform, sklearn
-assert platform.python_version() == '3.14.8', platform.python_version()
-assert sklearn.__version__ == '1.9.1', sklearn.__version__
-print('PASS: pinned Python 3.14.8 and sklearn 1.9.1')
-PY
+export PYTHONPATH=src:.
 
-PYTHONPATH=src:. uv run --frozen python -m pytest -q 2>&1 | tee evidence/owner_review/pytest.txt
-PYTHONPATH=src:. uv run --frozen python scripts/verify_v1_history.py | tee evidence/owner_review/v1_history.txt
-PYTHONPATH=src:. uv run --frozen python scripts/verify_holdout.py --out evidence/owner_review/holdout_replay.json
-PYTHONPATH=src:. uv run --frozen python scripts/run_e2e_demo.py --out evidence/owner_review/e2e.json
+echo "Evidence directory: $OUT"
 
-printf '\nPASS: pinned local technical tests; Docker, remote CI, owner license and recording still require separate evidence.\n'
+uv sync --locked
+uv lock --check
+
+uv run --frozen python - <<'PYTHON'
+import platform
+import sklearn
+import scipy
+
+assert platform.python_version() == "3.14.8"
+assert sklearn.__version__ == "1.9.1"
+assert scipy.__version__ == "1.18.1"
+
+print("PASS: Pinned runtime")
+PYTHON
+
+uv run --frozen ruff check src scripts tests
+uv run --frozen ruff format --check src scripts tests
+
+uv run --frozen python -m pytest -q \
+    2>&1 | tee "$OUT/pytest.txt"
+
+uv run --frozen python scripts/verify_v1_history.py \
+    | tee "$OUT/v1_history.txt"
+
+uv run --frozen python scripts/verify_holdout.py \
+    --out "$OUT/holdout_replay.json"
+
+uv run --frozen python scripts/run_e2e_demo.py \
+    --out "$OUT/e2e.json"
+
+echo "PASS: Local engineering verification"
+echo "Evidence: $OUT"
+echo "Docker, remote CI and publication require separate review."

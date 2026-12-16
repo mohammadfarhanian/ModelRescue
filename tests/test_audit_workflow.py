@@ -1,4 +1,3 @@
-
 import numpy as np
 
 from modelrescue.data import generate_delivery_data
@@ -16,9 +15,7 @@ def test_global_fit_really_uses_all_parcels():
 
     np.testing.assert_allclose(
         record["feature_means"],
-        unique[
-            ["planned_distance_km", "parcel_weight_kg"]
-        ].mean().to_numpy(),
+        unique[["planned_distance_km", "parcel_weight_kg"]].mean().to_numpy(),
     )
 
 
@@ -35,4 +32,3 @@ def test_legacy_and_repaired_audits():
 
     assert repaired["status"] == "PASS"
     assert all(repaired["checks"].values())
-        

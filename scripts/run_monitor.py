@@ -21,9 +21,7 @@ def main():
 
     output = Path(args.out)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(
-        json.dumps(report, indent=2) + "\n"
-    )
+    output.write_text(json.dumps(report, indent=2) + "\n")
 
     print(
         f"Scenario: {report['scenario']} | "

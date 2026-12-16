@@ -1,12 +1,13 @@
 """Cheap verification of source integrity and fail-closed candidate inspection."""
+
 import json
 
 import pytest
 
 from scripts.check_candidate import inspect_candidate
+from scripts.train import train_and_save
 from scripts.verify_holdout import verify_holdout
 from scripts.verify_v1_history import verify_v1_history
-from scripts.train import train_and_save
 
 
 def test_archived_v1_inventory_is_unchanged():

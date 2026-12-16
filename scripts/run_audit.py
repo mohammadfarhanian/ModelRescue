@@ -1,4 +1,3 @@
-
 """Audit intentionally invalid and corrected ML workflows."""
 
 import argparse
@@ -8,14 +7,14 @@ from pathlib import Path
 import numpy as np
 from sklearn.model_selection import train_test_split
 
-from modelrescue.data import generate_delivery_data
-from modelrescue.legacy import demonstrate_global_preprocessing_fit
 from modelrescue.audit import (
     count_duplicate_parcels,
     find_forbidden_features,
-    find_shared_parcel_ids,
     find_out_of_train_fit_ids,
+    find_shared_parcel_ids,
 )
+from modelrescue.data import generate_delivery_data
+from modelrescue.legacy import demonstrate_global_preprocessing_fit
 from modelrescue.modeling import (
     split_by_parcel_time,
     train_logistic_baseline,
@@ -35,9 +34,7 @@ def run_audit(mode):
         fit_record = demonstrate_global_preprocessing_fit(df)
 
         findings = {
-            "AUD-TARGET-001": find_forbidden_features(
-                ["final_status"]
-            ),
+            "AUD-TARGET-001": find_forbidden_features(["final_status"]),
             "AUD-DUP-001": count_duplicate_parcels(df),
             "AUD-SPLIT-001": find_shared_parcel_ids(
                 random_train["parcel_id"],
@@ -71,28 +68,21 @@ def run_audit(mode):
             "dispatch_weekday",
         ]
 
-        scaler = model.named_steps[
-            "preprocess"
-        ].named_transformers_["numerical"]
+        scaler = model.named_steps["preprocess"].named_transformers_["numerical"]
 
         checks = {
             "no_forbidden_features": not find_forbidden_features(
                 list(model.feature_names_in_)
             ),
-            "no_cross_split_overlap": not any([
-                find_shared_parcel_ids(
-                    train["parcel_id"], dev["parcel_id"]
-                ),
-                find_shared_parcel_ids(
-                    train["parcel_id"], holdout["parcel_id"]
-                ),
-                find_shared_parcel_ids(
-                    dev["parcel_id"], holdout["parcel_id"]
-                ),
-            ]),
+            "no_cross_split_overlap": not any(
+                [
+                    find_shared_parcel_ids(train["parcel_id"], dev["parcel_id"]),
+                    find_shared_parcel_ids(train["parcel_id"], holdout["parcel_id"]),
+                    find_shared_parcel_ids(dev["parcel_id"], holdout["parcel_id"]),
+                ]
+            ),
             "no_duplicates": all(
-                count_duplicate_parcels(part) == 0
-                for part in (train, dev, holdout)
+                count_duplicate_parcels(part) == 0 for part in (train, dev, holdout)
             ),
             "train_only_preprocessing": bool(
                 np.allclose(
@@ -118,9 +108,7 @@ def run_audit(mode):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--mode", required=True, choices=["legacy", "repaired"]
-    )
+    parser.add_argument("--mode", required=True, choices=["legacy", "repaired"])
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 

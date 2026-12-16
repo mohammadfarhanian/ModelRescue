@@ -4,4 +4,4 @@ For the **bounded local/CI synthetic service**, measure 120 sequential task subm
 
     PYTHONPATH=src:. uv run --frozen python scripts/benchmark_api.py --requests 120 --concurrency 4 --out evaluations/performance/local_http.json
 
-Run against the **actual Docker service** on `127.0.0.1:8002`. The GitHub Actions definition includes a real Docker benchmark, but **no verified remote run or Docker metric file was supplied in this workspace**. Cold-start/crash-timeout stress tests are still additional full-spec work. Do not insert guessed numbers in reports.
+Run against the **actual Docker service** on `127.0.0.1:8002`. The GitHub Actions definition includes a real Docker benchmark, but the previous release passed [GitHub Actions](https://github.com/mohammadfarhanian/ModelRescue/actions/runs/44922757668); the cleanup revision requires fresh verification. Cold-start/crash-timeout stress tests are still additional full-spec work. Do not insert guessed numbers in reports.

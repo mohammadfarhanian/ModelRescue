@@ -4,20 +4,32 @@ Run after an intentional, reviewed source/docs/media change, before zipping.
 Unlike the historical evaluations/v1/manifest.json, this inventory describes
 only the *current* release contents and is expected to change per release.
 """
+
 import hashlib
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXCLUDED_DIRS = {
-    ".git", ".venv", ".runtime", ".pytest_cache", "__pycache__",
-    ".mypy_cache", ".ruff_cache", "node_modules",
+    ".git",
+    ".venv",
+    ".runtime",
+    ".pytest_cache",
+    "__pycache__",
+    ".mypy_cache",
+    ".ruff_cache",
+    "node_modules",
 }
 EXCLUDED_PREFIXES = (
-    "evidence/mmd_runs/", "evidence/owner_review/", "evidence/ci-run/",
+    "evidence/mmd_runs/",
+    "evidence/owner_review/",
+    "evidence/ci-run/",
     "artifacts/candidates/",
 )
-EXCLUDED_FILES = {"reports/package_manifest.json", "evaluations/performance/local_http.json"}
+EXCLUDED_FILES = {
+    "reports/package_manifest.json",
+    "evaluations/performance/local_http.json",
+}
 EXCLUDED_SUFFIXES = {".zip", ".pyc", ".pem", ".key"}
 
 

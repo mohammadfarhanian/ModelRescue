@@ -1,4 +1,5 @@
 """Allocate a free loopback TCP port for a disposable Compose project."""
+
 import socket
 
 

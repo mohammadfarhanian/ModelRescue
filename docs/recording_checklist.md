@@ -9,4 +9,4 @@ Record actual terminal/API output; never create a fake video, fake CI badge or f
 - 1:20–1:40: Frequency/missingness alerts, note `labels_available=false`.
 - 1:40–2:00: Existing approved v1 vs demo-dummy rollback/restore and tamper fail-closed, E2E summary and CI evidence **only if actual URL available**.
 
-Recommended: record `PYTHONPATH=src:. uv run --frozen python scripts/run_e2e_demo.py --out evidence/MR-03/e2e.json`, the live API and [the diagrams](architecture.md). Place the real recording in `docs/media/` and record creation date/hardware. **This repository does not contain a genuine recording yet; MR-07 and MMD recording gates remain blocked.**
+Recommended: record `PYTHONPATH=src:. uv run --frozen python scripts/run_e2e_demo.py`, the live API and [the diagrams](architecture.md). Place the real recording in `docs/media/` and record creation date/hardware. **This repository does not contain a genuine recording yet; the separate recording requirement remains outstanding.**

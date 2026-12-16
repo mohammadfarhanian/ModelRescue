@@ -23,10 +23,7 @@ def build_manifest():
         "holdout": holdout,
     }
 
-    ids = {
-        name: set(part["parcel_id"])
-        for name, part in partitions.items()
-    }
+    ids = {name: set(part["parcel_id"]) for name, part in partitions.items()}
 
     # Verify parcel isolation.
     assert not ids["train"] & ids["development"]
@@ -54,8 +51,7 @@ def build_manifest():
         }
 
     assert [
-        result[name]["unique_parcels"]
-        for name in ("train", "development", "holdout")
+        result[name]["unique_parcels"] for name in ("train", "development", "holdout")
     ] == [600, 200, 200]
 
     return {
@@ -66,8 +62,7 @@ def build_manifest():
         "strict_chronology": True,
         "partitions": result,
         "holdout_policy": (
-            "Historical v1 holdout is frozen. "
-            "Do not use it for model selection."
+            "Historical v1 holdout is frozen. Do not use it for model selection."
         ),
     }
 

@@ -1,0 +1,97 @@
+{
+  "kind": "ARCHIVED_V1_VISUALIZATION_NOT_NEW_EVALUATION",
+  "synthetic_only": true,
+  "model_version": "v1",
+  "seed": 2026,
+  "split": {
+    "train": 600,
+    "development": 200,
+    "historical_holdout": 200
+  },
+  "historical_metrics_verified": true,
+  "absolute_metric_tolerance": 1e-09,
+  "metrics": {
+    "holdout_parcels": 200,
+    "late_parcels": 48,
+    "accuracy": 0.83,
+    "average_precision": 0.6671295672804289,
+    "roc_auc": 0.8935032894736842,
+    "brier": 0.1093642672970844,
+    "confusion_matrix": {
+      "tn": 140,
+      "fp": 12,
+      "fn": 22,
+      "tp": 26
+    },
+    "precision": 0.6842105263157895,
+    "recall": 0.5416666666666666,
+    "f1": 0.6046511627906976,
+    "specificity": 0.9210526315789473,
+    "positive_prevalence": 0.24,
+    "threshold": 0.5
+  },
+  "reliability_bins": [
+    {
+      "lower": 0.0,
+      "upper": 0.2,
+      "count": 122,
+      "mean_probability": 0.06650890914853078,
+      "observed_late_rate": 0.03278688524590164
+    },
+    {
+      "lower": 0.2,
+      "upper": 0.4,
+      "count": 25,
+      "mean_probability": 0.28243737043212197,
+      "observed_late_rate": 0.28
+    },
+    {
+      "lower": 0.4,
+      "upper": 0.6000000000000001,
+      "count": 31,
+      "mean_probability": 0.5090963418551104,
+      "observed_late_rate": 0.7419354838709677
+    },
+    {
+      "lower": 0.6000000000000001,
+      "upper": 0.8,
+      "count": 17,
+      "mean_probability": 0.6942026625350571,
+      "observed_late_rate": 0.6470588235294118
+    },
+    {
+      "lower": 0.8,
+      "upper": 1.0,
+      "count": 5,
+      "mean_probability": 0.8404171947154255,
+      "observed_late_rate": 0.6
+    }
+  ],
+  "runtime": {
+    "python": "3.14.8",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "source_sha256": {
+    "artifacts/versions/v1/model.joblib": "f5c6ecdd4ee5a362ecc6073265e48656101d6865409c9a27564052d7c6285762",
+    "artifacts/versions/v1/metadata.json": "296fa979e5c1071570e01a0d3e50a0077a0649d1c27ee15fe17dc3493071b902",
+    "reports/final_holdout.json": "ebcd443a3c2662c0972c9cac26d1fe28fbdf6354c05a8fef3b6a813564598faa",
+    "evaluations/v1/manifest.json": "3304f867ed1d2cb941b88dd0e32c284e539d2da60e2894e8c8950b9f3f9ae354",
+    "src/modelrescue/data.py": "0230064d46bb2766f0d54a159aeeade48be41992643b9511aadc8a3b92d16cf2",
+    "src/modelrescue/modeling.py": "f97d5ac33adc882a5f62b8e94195c459e22a9d641a5848a7fa94f2c0faf19dee",
+    "src/modelrescue/monitoring.py": "ce98bb65f1156b20a3ab575125a5c19e2360ef03508de59a49cb52f53eff1f69",
+    "src/modelrescue/predictor.py": "6c96d00ed74401028b13290db766640a7a891a3367b93dd6b918604e4ad0af79",
+    "scripts/plot_evaluation.py": "0d298f02f856cb55cb07126335b60372234a1e36c020120db2418d797478c158",
+    "uv.lock": "6eae19133d655e408a051621828150993f80291a64cefb95c150936f4b5576e8"
+  },
+  "figure_sha256": {
+    "01_confusion_matrix.png": "d3355ae6f4a266ca3d0f59f017fe5ce87f6a8f8a90a9cf57c5d4ed83e4cfcc6f",
+    "02_roc_precision_recall.png": "6f2931fad88776ce86b53ef1871d0eab90fecce2ec7dc33676d855689a82a5b1",
+    "03_reliability.png": "a8c758604f8373173c8a1435b261e7947ce8c3b5fbcb6e0d9502b2c1fb2c72a3",
+    "04_input_drift.png": "28a005ed1130bef1b31061e94661c774fe8aaf9516889e7c8a68ed140e3c8e92"
+  },
+  "note": "Read-only visualization of an already-viewed synthetic holdout and predefined drift scenarios. No retraining or threshold selection."
+}

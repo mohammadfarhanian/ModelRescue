@@ -1,4 +1,3 @@
-
 """Create a distinct model for the rollback demonstration."""
 
 import hashlib
@@ -9,8 +8,8 @@ import joblib
 from sklearn.metrics import (
     accuracy_score,
     average_precision_score,
-    roc_auc_score,
     brier_score_loss,
+    roc_auc_score,
 )
 
 from modelrescue.data import generate_delivery_data
@@ -24,17 +23,11 @@ def create_fallback(output_dir):
     output_dir = Path(output_dir)
 
     if output_dir.exists():
-        raise FileExistsError(
-            f"Model version already exists: {output_dir}"
-        )
+        raise FileExistsError(f"Model version already exists: {output_dir}")
 
-    metadata = json.loads(
-        Path("artifacts/metadata.json").read_text()
-    )
+    metadata = json.loads(Path("artifacts/metadata.json").read_text())
 
-    df = generate_delivery_data(
-        n_parcels=1000, seed=2026
-    )
+    df = generate_delivery_data(n_parcels=1000, seed=2026)
 
     # Do not inspect final holdout labels.
     train, dev, _ = split_by_parcel_time(df)
@@ -44,9 +37,7 @@ def create_fallback(output_dir):
 
     features = metadata["features"]
     y = dev["is_late"]
-    probabilities = model.predict_proba(
-        dev[features]
-    )[:, 1]
+    probabilities = model.predict_proba(dev[features])[:, 1]
 
     result = {
         "model_version": "demo-dummy-v0",
@@ -56,18 +47,10 @@ def create_fallback(output_dir):
         "final_holdout_evaluated": False,
         "purpose": "Local rollback demonstration only",
         "development_metrics": {
-            "accuracy": float(accuracy_score(
-                y, probabilities >= 0.5
-            )),
-            "average_precision": float(
-                average_precision_score(y, probabilities)
-            ),
-            "roc_auc": float(
-                roc_auc_score(y, probabilities)
-            ),
-            "brier": float(
-                brier_score_loss(y, probabilities)
-            ),
+            "accuracy": float(accuracy_score(y, probabilities >= 0.5)),
+            "average_precision": float(average_precision_score(y, probabilities)),
+            "roc_auc": float(roc_auc_score(y, probabilities)),
+            "brier": float(brier_score_loss(y, probabilities)),
         },
     }
 
@@ -76,13 +59,9 @@ def create_fallback(output_dir):
     model_path = output_dir / "model.joblib"
     joblib.dump(model, model_path)
 
-    (output_dir / "metadata.json").write_text(
-        json.dumps(result, indent=2) + "\n"
-    )
+    (output_dir / "metadata.json").write_text(json.dumps(result, indent=2) + "\n")
 
-    fallback_hash = hashlib.sha256(
-        model_path.read_bytes()
-    ).hexdigest()
+    fallback_hash = hashlib.sha256(model_path.read_bytes()).hexdigest()
 
     v1_hash = hashlib.sha256(
         Path("artifacts/versions/v1/model.joblib").read_bytes()
@@ -99,6 +78,4 @@ def create_fallback(output_dir):
 
 
 if __name__ == "__main__":
-    create_fallback(
-        "artifacts/versions/demo-dummy-v0"
-    )
+    create_fallback("artifacts/versions/demo-dummy-v0")

@@ -1,3 +1,0 @@
-# Assistant-side verification, **not** pinned acceptance evidence
-
-This folder captures actual runs performed on the uploaded project in the available container. That container has Python **3.13.5**, scikit-learn **1.8.0**, pandas **2.2.3** and **no Docker CLI**. The project is pinned for **Python 3.14.8 / scikit-learn 1.9.1**, so serialized v1 model loading produces compatibility warnings. Observed results: 90 local pytest tests passed with 32 compatibility warnings; a 20-check real local HTTP E2E passed; an 80-request local HTTP benchmark returned zero errors and measured p95 ~15.57 ms. Passing results in this folder are engineering checks, **not** a clean pinned release sign-off. No CI or actual Docker runs are claimed. No real customer data was used.

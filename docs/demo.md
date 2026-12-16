@@ -2,7 +2,8 @@
 
 Follow [startup](startup.md) for Docker or local uv. The whole live-HTTP demonstration is executable with one command from the repository root:
 
-    PYTHONPATH=src:. uv run --frozen python scripts/run_e2e_demo.py --out evidence/MR-03/e2e.json
+    DEMO_OUT="$(mktemp -d)"
+    PYTHONPATH=src:. uv run --frozen python scripts/run_e2e_demo.py --out "$DEMO_OUT/e2e.json"
 
 This runs with a temporary verified model-copy directory and fresh active-state pointer, tests both intentionally invalid and repaired paths, replays **already evaluated** historical v1 metrics, sends genuine API requests, checks monitoring alerts, tests unauthorized/unapproved/tampered activation, switches to an educational dummy fallback, restores v1 and verifies restart persistence. It never retrains or overwrites frozen v1.
 

@@ -5,9 +5,7 @@ import json
 from pathlib import Path
 
 KNOWN_MODELS = {
-    "v1": (
-        "f5c6ecdd4ee5a362ecc6073265e48656101d6865409c9a27564052d7c6285762"
-    ),
+    "v1": ("f5c6ecdd4ee5a362ecc6073265e48656101d6865409c9a27564052d7c6285762"),
     "demo-dummy-v0": (
         "3b43eff7d22a18d12e139179e808cacf75bd7458d137f5e22a3d6118e1ec8ecf"
     ),

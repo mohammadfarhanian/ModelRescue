@@ -7,30 +7,23 @@ import math
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 from uuid import uuid4
 
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Literal
 
+from modelrescue.contracts import (
+    FEATURE_CONTRACT,
+    PredictionRequest,
+    UnsupportedServiceLevel,
+    prediction_quality_flags,
+)
 from modelrescue.monitoring import run_monitor_scenario
 from modelrescue.predictor import ModelPredictor
 from modelrescue.versioning import ModelManager
 
 logger = logging.getLogger(__name__)
-FEATURE_CONTRACT = "pre_dispatch_v1"
-
-# Synthetic demo bounds, not operational limits for real delivery services.
-class PredictionRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    depot_id: str = Field(min_length=1, max_length=32, pattern=r"^[A-Za-z][A-Za-z0-9_-]*$")
-    service_level: str = Field(min_length=1, max_length=32, pattern=r"^[a-z][a-z0-9_-]*$")
-    planned_distance_km: float = Field(gt=0, le=1000, strict=True, allow_inf_nan=False)
-    parcel_weight_kg: float = Field(gt=0, le=100, strict=True, allow_inf_nan=False)
-    promised_duration_min: int = Field(gt=0, le=2880, strict=True)
-    dispatch_hour: int = Field(ge=0, le=23, strict=True)
-    dispatch_weekday: int = Field(ge=0, le=6, strict=True)
 
 
 @asynccontextmanager
@@ -42,10 +35,13 @@ async def lifespan(app: FastAPI):
         if os.getenv("MODELRESCUE_APPROVED_MODELS"):
             app.state.manager = ModelManager(
                 registry_path=os.environ["MODELRESCUE_APPROVED_MODELS"],
-                versions_dir=os.getenv("MODELRESCUE_VERSIONS_DIR", "artifacts/versions"),
-                active_pointer=os.getenv("MODELRESCUE_ACTIVE_POINTER", ".runtime/active_model.json"),
+                versions_dir=os.getenv(
+                    "MODELRESCUE_VERSIONS_DIR", "artifacts/versions"
+                ),
+                active_pointer=os.getenv(
+                    "MODELRESCUE_ACTIVE_POINTER", ".runtime/active_model.json"
+                ),
             )
-            app.state.predictor = app.state.manager.predictor
         else:
             app.state.predictor = ModelPredictor(artifact_dir)
     except Exception:
@@ -58,33 +54,14 @@ app = FastAPI(lifespan=lifespan)
 
 
 def _active_predictor():
-    predictor = getattr(app.state, "predictor", None)
+    manager = getattr(app.state, "manager", None)
+    if manager is not None:
+        predictor = manager.snapshot()
+    else:
+        predictor = getattr(app.state, "predictor", None)
     if predictor is None:
         raise HTTPException(status_code=503, detail="Model unavailable")
     return predictor
-
-
-def _categories_from_model(predictor, feature_name):
-    """Read the fitted encoder's vocabulary; do not infer it from user input."""
-    model = getattr(predictor, "model", None)
-    steps = getattr(model, "named_steps", {})
-    preprocess = steps.get("preprocess") if hasattr(steps, "get") else None
-    if preprocess is None:
-        return None
-    for _, transformer, columns in getattr(preprocess, "transformers_", []):
-        if not isinstance(columns, (list, tuple)) or feature_name not in columns:
-            continue
-        encoder = transformer
-        if hasattr(transformer, "named_steps"):
-            encoder = next(
-                (step for step in transformer.named_steps.values() if hasattr(step, "categories_")),
-                None,
-            )
-        if encoder is None or not hasattr(encoder, "categories_"):
-            continue
-        index = list(columns).index(feature_name)
-        return {str(value) for value in encoder.categories_[index]}
-    return None
 
 
 @app.get("/health")
@@ -103,20 +80,10 @@ def _predict_impl(request: PredictionRequest):
     predictor = _active_predictor()
     values = request.model_dump()
 
-    # Reject service categories that were not fitted in the approved model.
-    fitted_levels = _categories_from_model(predictor, "service_level")
-    if fitted_levels is None:
-        # This fixed demo policy also covers the intentionally simple Dummy fallback.
-        fitted_levels = {"standard", "express"}
-    if request.service_level not in fitted_levels:
-        raise HTTPException(status_code=422, detail="Unsupported service_level")
-
-    quality_flags = []
-    fitted_depots = _categories_from_model(predictor, "depot_id")
-    if fitted_depots is None:
-        quality_flags.append("depot_vocabulary_unavailable")
-    elif request.depot_id not in fitted_depots:
-        quality_flags.append("unseen_depot")
+    try:
+        quality_flags = prediction_quality_flags(predictor, values)
+    except UnsupportedServiceLevel as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     try:
         raw = predictor.predict(values)
@@ -170,7 +137,7 @@ def _read_audit_json(path):
         raise HTTPException(503, "Audit evidence unavailable")
     try:
         return json.loads(path.read_text())
-    except (ValueError, OSError):
+    except ValueError, OSError:
         raise HTTPException(503, "Audit evidence unavailable")
 
 
@@ -184,17 +151,21 @@ def audit_findings():
 
     findings = []
     for code, affected in sorted(legacy["findings"].items()):
-        severity, description = _AUDIT_DETAILS.get(code, ("unknown", "Unknown audit finding"))
+        severity, description = _AUDIT_DETAILS.get(
+            code, ("unknown", "Unknown audit finding")
+        )
         affected_count = len(affected) if isinstance(affected, list) else int(affected)
-        findings.append({
-            "finding_id": code,
-            "code": code,
-            "severity": severity,
-            "status": "DETECTED" if affected_count else "NOT_DETECTED",
-            "description": description,
-            "affected_count": affected_count,
-            "evidence_source": "reports/legacy_audit.json",
-        })
+        findings.append(
+            {
+                "finding_id": code,
+                "code": code,
+                "severity": severity,
+                "status": "DETECTED" if affected_count else "NOT_DETECTED",
+                "description": description,
+                "affected_count": affected_count,
+                "evidence_source": "reports/legacy_audit.json",
+            }
+        )
 
     return {
         "dataset": "synthetic_legacy_seed_2026",
@@ -214,17 +185,25 @@ class RollbackRequest(BaseModel):
 @app.get("/v1/models/current")
 def current_model():
     manager = getattr(app.state, "manager", None)
-    if manager is None or manager.predictor is None:
+    if manager is None:
         raise HTTPException(503, "Model unavailable")
+
+    predictor = manager.snapshot()
+    if predictor is None:
+        raise HTTPException(503, "Model unavailable")
+
+    version = predictor.version
     return {
-        "active_version": manager.version,
-        "model_sha256": manager.approved[manager.version]["model_sha256"],
+        "active_version": version,
+        "model_sha256": manager.approved[version]["model_sha256"],
         "feature_contract": FEATURE_CONTRACT,
     }
 
 
 @app.post("/v1/models/rollback")
-def rollback(request: RollbackRequest, authorization: str | None = Header(default=None)):
+def rollback(
+    request: RollbackRequest, authorization: str | None = Header(default=None)
+):
     token = os.getenv("MODELRESCUE_OPERATOR_TOKEN")
     if not token:
         raise HTTPException(503, "Rollback disabled")
@@ -242,7 +221,6 @@ def rollback(request: RollbackRequest, authorization: str | None = Header(defaul
     except Exception:
         logger.exception("Rollback activation failed")
         raise HTTPException(503, "Model activation failed")
-    app.state.predictor = manager.predictor
     return result
 
 

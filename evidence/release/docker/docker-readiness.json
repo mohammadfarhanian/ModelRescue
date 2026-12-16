@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "base_url": "http://127.0.0.1:60597",
+  "model_version": "v1",
+  "ready": true,
+  "wait_seconds": 0.29,
+  "observed_at_utc": "2026-12-16T09:29:48.427362+00:00"
+}

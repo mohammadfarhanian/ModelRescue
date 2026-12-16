@@ -1,0 +1,8 @@
+{
+  "source_commit": "f8ed35c9fb2d633d242f273c16cbb96cbceadceb",
+  "collector_run": "20261216T092922Z-320834",
+  "verification_scope": "isolated_local_docker",
+  "synthetic_only": true,
+  "production_sla": false,
+  "remote_ci_verified_by_this_run": false
+}

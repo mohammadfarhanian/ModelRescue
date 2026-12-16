@@ -1,4 +1,5 @@
 """E2E is a real child Uvicorn process using temp artifacts/pointer."""
+
 import json
 import os
 import subprocess
@@ -14,7 +15,11 @@ def test_isolated_live_http_e2e_without_touching_v1(tmp_path):
     env["PYTHONPATH"] = os.pathsep.join((str(ROOT / "src"), str(ROOT)))
     result = subprocess.run(
         [sys.executable, str(ROOT / "scripts/run_e2e_demo.py"), "--out", str(output)],
-        cwd=ROOT, env=env, text=True, capture_output=True, timeout=180,
+        cwd=ROOT,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=180,
     )
     assert result.returncode == 0, result.stdout + "\n" + result.stderr
     report = json.loads(output.read_text())
