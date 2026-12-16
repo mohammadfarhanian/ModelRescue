@@ -2,104 +2,45 @@
 
 Review date: 2026-12-16
 
-## Current status
+## Status
 
-Engineering improvements have passed local regression checks.
-Final verification of the complete portfolio cleanup revision
-is still pending.
+The synthetic portfolio implementation has passed local engineering and isolated Docker verification. Final documentation/package inventory, clean-checkout verification and remote CI for the cleanup revision remain separate gates. This is not production readiness, full commercial specification acceptance or public publication authorization.
 
-This is a bounded synthetic portfolio case study. It does not
-claim production readiness, full commercial specification
-acceptance or public publication authorization.
+## Historical release
 
-## Historical verified release
+Original main: `215f438bfa6d8e496535f4b711d7312be084ac68`. The original baseline had 99 passing tests and 10 historical checksums. [Successful historical GitHub Actions run (November 21, 2026)](https://github.com/mohammadfarhanian/ModelRescue/actions/runs/44922757668). It does not establish CI success for the cleanup revision.
 
-Original main-branch baseline:
+## Local cleanup evidence
 
-- Commit: 215f438bfa6d8e496535f4b711d7312be084ac68
-- Automated tests: 99 passed
-- Historical checksums: 10 verified
-- Historical package checksums: 138 verified
-- Local HTTP demonstration: 20 checks passed
-- GitHub Actions: successful on November 21, 2026
+- Engineering evidence in `evidence/release/` identifies tested source commit `ffca172e9bbdda2748c22bf37534c81282477e93`.
+- Visualizations and live API screenshots were produced at the subsequent cleanup stage (`f8ed35c` for the committed plots and serving revision).
+- The December 16 isolated Docker collector run `20261216T092922Z-320834` verified the same engineering implementation after plotting dependencies were added. It preceded final documentation/package inventory verification.
 
-Historical CI:
-https://github.com/mohammadfarhanian/ModelRescue/actions/runs/44922757668
-
-The previous CI verified the pinned environment, historical
-metric replay, local HTTP, Docker, rollback, restart and
-HTTP performance checks. This historical evidence does not
-verify the new cleanup revision.
-
-## Current engineering verification
-
-| Check | Result |
+| Check | Observed result |
 |---|---|
-| Automated regression tests | 191 passed |
-| Existing dependency warning | 1 |
-| Ruff lint | PASS |
-| Ruff formatting | PASS |
-| Dependency lockfile | PASS |
-| Historical checksums | 10/10 |
-| Historical holdout replay | PASS |
-| Approved model artifacts | Unchanged |
-| Concurrent model activation | PASS |
-| Failed activation recovery | PASS |
-| Shared inference validation | PASS |
-| Artifact and probability validation | PASS |
-| Synthetic monitoring semantics | PASS |
+| Regression tests | 191 passed; one existing Starlette/httpx warning |
+| Ruff lint and formatting | PASS |
+| Existing locked dependency versions | Preserved |
+| Immutable historical hashes | 10/10 |
+| Historical metric replay | PASS |
+| Local live HTTP | 20/20 |
+| Docker runtime | Python 3.14.8 / sklearn 1.9.1 / SciPy 1.18.1 |
+| Docker HTTP with rollback and restart | 15/15 |
+| Docker benchmark | 120/120 successes; zero errors |
+| Local p50 / p95 / p99 | 11.63 / 16.58 / 18.23 ms |
+| Figure regeneration | Byte-identical across two local runs |
+| Live API screenshots | Four observed responses; not a video |
 
-Current local evidence is maintained under evidence/release/.
-The environment record identifies the engineering source
-commit tested.
+The benchmark used concurrency four and five warmups. The predeclared local-demo gate was zero errors and p95 below 1,000 ms. It passed; this is not a production SLA. Raw benchmark and smoke reports should be retained under `evidence/release/docker/` with their actual revision provenance.
 
-These results precede final documentation, visual evidence,
-package inventory and remote CI acceptance.
+## Frozen science
 
-## Historical evaluation
+1,000 unique synthetic parcels, split 600/200/200. The historical holdout contains 48 late deliveries. Accuracy 0.83, AP 0.6671295673, ROC-AUC 0.8935032895, Brier 0.1093642673; TN 140, FP 12, FN 22, TP 26. The holdout is already viewed, not an independent new evaluation. The invalid legacy 100% result is not directly comparable. No historical model, report or evaluation method was changed.
 
-The archived v1 results remain unchanged:
+## Remaining gates
 
-- Dataset: 1,000 unique synthetic parcels
-- Training: 600 parcels
-- Development: 200 parcels
-- Historical holdout: 200 parcels, including 48 late deliveries
-- Accuracy: 0.83
-- Average precision: 0.6671295673
-- ROC-AUC: 0.8935032895
-- Brier score: 0.1093642673
-- Confusion matrix: TN=140, FP=12, FN=22, TP=26
-
-The holdout is already viewed and must not be used for new
-model selection.
-
-The invalid legacy 100% accuracy is not a comparable result.
-
-## Final cleanup verification
-
-- [ ] Evaluation visualizations generated from frozen v1
-- [ ] Genuine API screenshots captured
-- [ ] Current documentation reviewed
-- [ ] Current package inventory regenerated and verified
-- [ ] Final clean-checkout tests and Ruff checks
-- [ ] Final local live HTTP demonstration
-- [ ] Final pinned Docker verification
-- [ ] Final Docker HTTP benchmark
+- [ ] Final documentation links and visual provenance checks
+- [ ] Final package inventory and clean-checkout verification
 - [ ] Successful GitHub Actions run for the cleanup revision
 
-The existing benchmark gate is a local demonstration check,
-not a production service-level agreement.
-
-## Separate owner decisions
-
-- Public repository visibility
-- Owner-approved licensing and redistribution rights
-- Genuine demonstration recording
-- Commercial specification or reduced-scope approval
-
-These decisions remain outstanding and are not implied by
-passing engineering checks.
-
-The original review reports and their original conclusions
-remain available in Git history. Historical evidence has not
-been rewritten to imply that earlier requirements were met.
+Separate owner decisions: publication visibility, license and redistribution rights, genuine video recording, commercial scope approval. These remain outstanding and are not implied by passing technical checks. Original intermediate reviews are available in Git history.

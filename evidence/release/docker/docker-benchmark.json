@@ -1,0 +1,25 @@
+{
+  "timestamp_utc": "2026-12-16T09:29:58.566003+00:00",
+  "environment": {
+    "python": "3.14.8",
+    "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64"
+  },
+  "synthetic_only": true,
+  "workload": "single v1 seven-field HTTP inference",
+  "url": "http://127.0.0.1:60597/v1/predict-delay",
+  "requests": 120,
+  "concurrency": 4,
+  "warmup_requests": 5,
+  "duration_seconds": 0.36637544199948024,
+  "success_count": 120,
+  "error_count": 0,
+  "success_rate": 1.0,
+  "latency_ms": {
+    "p50": 11.630115,
+    "p95": 16.581805,
+    "p99": 18.225918,
+    "mean": 11.992294408333333
+  },
+  "note": "Observed local demo values, NOT a production performance SLA; predeclare acceptance thresholds separately"
+}

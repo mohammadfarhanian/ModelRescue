@@ -1,0 +1,134 @@
+{
+  "status": "PASS",
+  "synthetic_only": true,
+  "tests": [
+    {
+      "check": "ready",
+      "status": "PASS",
+      "observed": {
+        "model_version": "v1"
+      }
+    },
+    {
+      "check": "predict",
+      "status": "PASS",
+      "observed": {
+        "http_status": 200,
+        "model_version": "v1"
+      }
+    },
+    {
+      "check": "forbidden_field",
+      "status": "PASS",
+      "observed": {
+        "http_status": 422
+      }
+    },
+    {
+      "check": "audit",
+      "status": "PASS",
+      "observed": {
+        "http_status": 200,
+        "finding_codes": [
+          "AUD-DUP-001",
+          "AUD-PREPROC-001",
+          "AUD-SPLIT-001",
+          "AUD-TARGET-001"
+        ]
+      }
+    },
+    {
+      "check": "monitor_baseline",
+      "status": "PASS",
+      "observed": {
+        "http_status": 200,
+        "status": "OK",
+        "alerts": []
+      }
+    },
+    {
+      "check": "monitor_shifted",
+      "status": "PASS",
+      "observed": {
+        "http_status": 200,
+        "status": "ALERT",
+        "alerts": [
+          "planned_distance_km",
+          "depot_id"
+        ]
+      }
+    },
+    {
+      "check": "monitor_frequency_shift",
+      "status": "PASS",
+      "observed": {
+        "http_status": 200,
+        "status": "ALERT",
+        "alerts": [
+          "service_level"
+        ]
+      }
+    },
+    {
+      "check": "monitor_numeric_missing",
+      "status": "PASS",
+      "observed": {
+        "http_status": 200,
+        "status": "ALERT",
+        "alerts": [
+          "planned_distance_km"
+        ]
+      }
+    },
+    {
+      "check": "rollback_denied_without_authorization",
+      "status": "PASS",
+      "observed": {
+        "http_status": 401
+      }
+    },
+    {
+      "check": "rollback_denied_bad_token",
+      "status": "PASS",
+      "observed": {
+        "http_status": 401
+      }
+    },
+    {
+      "check": "rollback_unapproved_target",
+      "status": "PASS",
+      "observed": {
+        "http_status": 422
+      }
+    },
+    {
+      "check": "authorized_fallback",
+      "status": "PASS",
+      "observed": {
+        "activation_http_status": 200,
+        "model_version": "demo-dummy-v0"
+      }
+    },
+    {
+      "check": "fallback_after_container_restart",
+      "status": "PASS",
+      "observed": {
+        "model_version": "demo-dummy-v0"
+      }
+    },
+    {
+      "check": "restore_v1",
+      "status": "PASS",
+      "observed": {
+        "model_version": "v1"
+      }
+    },
+    {
+      "check": "v1_after_container_restart",
+      "status": "PASS",
+      "observed": {
+        "model_version": "v1"
+      }
+    }
+  ]
+}
