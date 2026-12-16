@@ -20,13 +20,15 @@ def test_verifier_detects_corruption(tmp_path):
     manifest = tmp_path / "evaluations/v1/manifest.json"
     manifest.parent.mkdir(parents=True)
 
-    manifest.write_text(json.dumps({
-        "sha256": {
-            "artifacts/model.joblib": hashlib.sha256(
-                b"original"
-            ).hexdigest()
-        }
-    }))
+    manifest.write_text(
+        json.dumps(
+            {
+                "sha256": {
+                    "artifacts/model.joblib": hashlib.sha256(b"original").hexdigest()
+                }
+            }
+        )
+    )
 
     assert verify_v1_history(tmp_path) == 1
 

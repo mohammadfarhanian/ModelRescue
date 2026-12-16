@@ -34,9 +34,7 @@ class ModelManager:
         if version not in self.approved:
             raise ValueError("Unapproved model version")
 
-        directory = (
-            self.versions_dir / version
-        ).resolve(strict=True)
+        directory = (self.versions_dir / version).resolve(strict=True)
 
         if directory.parent != self.versions_dir:
             raise ValueError("Model path escapes approved directory")
@@ -68,9 +66,7 @@ class ModelManager:
             # Verify and load before changing the active version.
             candidate = self._load(version)
 
-            self.active_pointer.parent.mkdir(
-                parents=True, exist_ok=True
-            )
+            self.active_pointer.parent.mkdir(parents=True, exist_ok=True)
 
             temporary = None
             try:
@@ -83,9 +79,7 @@ class ModelManager:
                     delete=False,
                 ) as handle:
                     temporary = Path(handle.name)
-                    handle.write(
-                        json.dumps({"version": version}) + "\n"
-                    )
+                    handle.write(json.dumps({"version": version}) + "\n")
 
                 # Persist the selection before changing memory state.
                 os.replace(temporary, self.active_pointer)
@@ -98,14 +92,9 @@ class ModelManager:
             self.predictor = candidate
             self.version = version
 
-            logging.info(
-                "Model switched: %s -> %s",
-                old_version, version
-            )
+            logging.info("Model switched: %s -> %s", old_version, version)
 
             return {
                 "active_version": version,
-                "model_sha256": self.approved[version][
-                    "model_sha256"
-                ],
+                "model_sha256": self.approved[version]["model_sha256"],
             }

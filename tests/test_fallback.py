@@ -1,4 +1,3 @@
-
 import hashlib
 from pathlib import Path
 
@@ -15,9 +14,7 @@ def test_fallback_is_distinct_from_v1(tmp_path):
     fallback = tmp_path / "demo-dummy-v0" / "model.joblib"
 
     after = hashlib.sha256(v1.read_bytes()).hexdigest()
-    fallback_hash = hashlib.sha256(
-        fallback.read_bytes()
-    ).hexdigest()
+    fallback_hash = hashlib.sha256(fallback.read_bytes()).hexdigest()
 
     assert before == after
     assert fallback_hash != before

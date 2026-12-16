@@ -14,7 +14,6 @@ from modelrescue.predictor import (
     load_verified_bytes,
 )
 
-
 VALID = {
     "depot_id": "D01",
     "service_level": "standard",
@@ -52,22 +51,15 @@ def artifact_factory(tmp_path, monkeypatch):
         model = SimpleNamespace(
             classes_=np.asarray(classes),
             feature_names_in_=np.asarray(
-                FEATURES if model_features is None
-                else model_features
+                FEATURES if model_features is None else model_features
             ),
-            predict_proba=lambda row: np.asarray(
-                probabilities
-            ),
+            predict_proba=lambda row: np.asarray(probabilities),
         )
 
         metadata_bytes = json.dumps(metadata).encode()
 
-        (tmp_path / "model.joblib").write_bytes(
-            MODEL_BYTES
-        )
-        (tmp_path / "metadata.json").write_bytes(
-            metadata_bytes
-        )
+        (tmp_path / "model.joblib").write_bytes(MODEL_BYTES)
+        (tmp_path / "metadata.json").write_bytes(metadata_bytes)
 
         monkeypatch.setattr(
             "modelrescue.predictor.joblib.load",
@@ -93,9 +85,7 @@ def test_positive_class_is_selected_by_label(
 
     predictor = ModelPredictor(**kwargs)
 
-    assert predictor.predict(VALID)[
-        "late_probability"
-    ] == pytest.approx(0.8)
+    assert predictor.predict(VALID)["late_probability"] == pytest.approx(0.8)
 
 
 @pytest.mark.parametrize(
@@ -108,9 +98,7 @@ def test_positive_class_is_selected_by_label(
         ("0", "1"),
     ],
 )
-def test_invalid_class_contract_rejected(
-    artifact_factory, classes
-):
+def test_invalid_class_contract_rejected(artifact_factory, classes):
     kwargs, _ = artifact_factory(classes=classes)
 
     with pytest.raises(ValueError):
@@ -127,12 +115,8 @@ def test_invalid_class_contract_rejected(
         {"features": FEATURES + ["final_status"]},
     ],
 )
-def test_invalid_metadata_rejected(
-    artifact_factory, changes
-):
-    kwargs, _ = artifact_factory(
-        metadata_changes=changes
-    )
+def test_invalid_metadata_rejected(artifact_factory, changes):
+    kwargs, _ = artifact_factory(metadata_changes=changes)
 
     with pytest.raises(ValueError):
         ModelPredictor(**kwargs)
@@ -141,9 +125,7 @@ def test_invalid_metadata_rejected(
 def test_model_feature_order_mismatch_rejected(
     artifact_factory,
 ):
-    kwargs, _ = artifact_factory(
-        model_features=FEATURES[::-1]
-    )
+    kwargs, _ = artifact_factory(model_features=FEATURES[::-1])
 
     with pytest.raises(ValueError):
         ModelPredictor(**kwargs)
@@ -172,12 +154,8 @@ def test_missing_prediction_interface_rejected(
         (("0.2", "0.8"),),
     ],
 )
-def test_invalid_probability_output_rejected(
-    artifact_factory, probabilities
-):
-    kwargs, _ = artifact_factory(
-        probabilities=probabilities
-    )
+def test_invalid_probability_output_rejected(artifact_factory, probabilities):
+    kwargs, _ = artifact_factory(probabilities=probabilities)
 
     predictor = ModelPredictor(**kwargs)
 
@@ -195,9 +173,7 @@ def test_invalid_probability_output_rejected(
         123,
     ],
 )
-def test_invalid_trusted_hash_rejected(
-    tmp_path, expected_hash
-):
+def test_invalid_trusted_hash_rejected(tmp_path, expected_hash):
     path = tmp_path / "model.joblib"
     path.write_bytes(MODEL_BYTES)
 
@@ -205,9 +181,7 @@ def test_invalid_trusted_hash_rejected(
         load_verified_bytes(path, expected_hash)
 
 
-def test_explicit_empty_hash_does_not_use_environment(
-    artifact_factory, monkeypatch
-):
+def test_explicit_empty_hash_does_not_use_environment(artifact_factory, monkeypatch):
     kwargs, _ = artifact_factory()
 
     monkeypatch.setenv(
@@ -221,9 +195,7 @@ def test_explicit_empty_hash_does_not_use_environment(
         ModelPredictor(**kwargs)
 
 
-def test_deserialization_uses_exact_verified_bytes(
-    artifact_factory, monkeypatch
-):
+def test_deserialization_uses_exact_verified_bytes(artifact_factory, monkeypatch):
     kwargs, model = artifact_factory()
 
     path = kwargs["artifact_dir"] / "model.joblib"
@@ -247,6 +219,4 @@ def test_deserialization_uses_exact_verified_bytes(
 
     assert observed == [MODEL_BYTES]
 
-    assert predictor.predict(VALID)[
-        "late_probability"
-    ] == pytest.approx(0.8)
+    assert predictor.predict(VALID)["late_probability"] == pytest.approx(0.8)

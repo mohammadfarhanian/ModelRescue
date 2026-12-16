@@ -4,15 +4,17 @@ from modelrescue.monitoring import detect_input_drift
 
 
 def make_reference():
-    return pd.DataFrame({
-        "planned_distance_km": list(range(10, 34)),
-        "parcel_weight_kg": [2.0] * 24,
-        "promised_duration_min": [180] * 24,
-        "dispatch_hour": [10] * 24,
-        "dispatch_weekday": [2] * 24,
-        "depot_id": ["D01"] * 24,
-        "service_level": ["standard"] * 12 + ["express"] * 12,
-    })
+    return pd.DataFrame(
+        {
+            "planned_distance_km": list(range(10, 34)),
+            "parcel_weight_kg": [2.0] * 24,
+            "promised_duration_min": [180] * 24,
+            "dispatch_hour": [10] * 24,
+            "dispatch_weekday": [2] * 24,
+            "depot_id": ["D01"] * 24,
+            "service_level": ["standard"] * 12 + ["express"] * 12,
+        }
+    )
 
 
 def test_existing_category_frequency_shift_detected():
@@ -48,8 +50,7 @@ def test_numeric_distribution_shift_with_unchanged_mean():
     recent["planned_distance_km"] = [10.0] * 12 + [33.0] * 12
 
     assert (
-        reference["planned_distance_km"].mean()
-        == recent["planned_distance_km"].mean()
+        reference["planned_distance_km"].mean() == recent["planned_distance_km"].mean()
     )
 
     alerts = detect_input_drift(reference, recent)
@@ -59,6 +60,7 @@ def test_numeric_distribution_shift_with_unchanged_mean():
 
 def test_frequency_shift_scenario_reports_tvd():
     import json
+
     from modelrescue.monitoring import run_monitor_scenario
 
     report = run_monitor_scenario("frequency_shift")
@@ -76,6 +78,7 @@ def test_frequency_shift_scenario_reports_tvd():
 
 def test_numeric_missing_scenario_reports_missingness():
     import json
+
     from modelrescue.monitoring import run_monitor_scenario
 
     report = run_monitor_scenario("numeric_missing")

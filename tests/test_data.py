@@ -13,6 +13,7 @@ def test_fixed_seed_reproduces_same_dataset():
     pd.testing.assert_frame_equal(first, same_seed)
     assert not first.equals(different_seed), "Changing the seed must change the data"
 
+
 def test_generated_data_has_required_columns():
     df = generate_delivery_data(n_parcels=50, seed=2026)
 
@@ -35,6 +36,7 @@ def test_generated_data_has_required_columns():
 
     missing = required_columns - set(df.columns)
     assert not missing, f"Missing columns: {missing}"
+
 
 def test_generator_plants_duplicate_parcel_rows():
     df = generate_delivery_data(n_parcels=50, seed=2026)

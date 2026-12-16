@@ -1,4 +1,3 @@
-
 def test_audit_detects_forbidden_features():
     from modelrescue.audit import find_forbidden_features
 
@@ -47,14 +46,13 @@ def test_audit_counts_duplicate_parcels():
 
 def test_audit_summary_reports_known_defects():
     from sklearn.model_selection import train_test_split
-    from modelrescue.data import generate_delivery_data
+
     from modelrescue.audit import build_audit_summary
+    from modelrescue.data import generate_delivery_data
 
     df = generate_delivery_data(n_parcels=50, seed=2026)
 
-    train_idx, test_idx = train_test_split(
-        df.index, test_size=0.25, random_state=2026
-    )
+    train_idx, test_idx = train_test_split(df.index, test_size=0.25, random_state=2026)
 
     summary = build_audit_summary(
         df=df,

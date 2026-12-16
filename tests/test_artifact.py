@@ -1,4 +1,3 @@
-
 import json
 
 import joblib
@@ -11,9 +10,7 @@ def test_saved_model_predicts_identically(tmp_path):
     model, metadata, dev = train_and_save(tmp_path)
 
     loaded = joblib.load(tmp_path / "model.joblib")
-    saved_metadata = json.loads(
-        (tmp_path / "metadata.json").read_text()
-    )
+    saved_metadata = json.loads((tmp_path / "metadata.json").read_text())
 
     sample = dev[metadata["features"]].head(5)
 

@@ -1,11 +1,10 @@
-
 """Train and save the corrected synthetic delivery model."""
 
 import argparse
 import hashlib
-import sys
 import json
 import re
+import sys
 from pathlib import Path
 
 import joblib
@@ -77,18 +76,10 @@ def train_and_save(output_dir: Path, model_version: str | None = None):
         "threshold": 0.5,
         "sklearn_version": sklearn.__version__,
         "development_metrics": {
-            "accuracy": float(accuracy_score(
-                labels, probabilities >= 0.5
-            )),
-            "average_precision": float(
-                average_precision_score(labels, probabilities)
-            ),
-            "roc_auc": float(
-                roc_auc_score(labels, probabilities)
-            ),
-            "brier": float(
-                brier_score_loss(labels, probabilities)
-            ),
+            "accuracy": float(accuracy_score(labels, probabilities >= 0.5)),
+            "average_precision": float(average_precision_score(labels, probabilities)),
+            "roc_auc": float(roc_auc_score(labels, probabilities)),
+            "brier": float(brier_score_loss(labels, probabilities)),
         },
         "final_holdout_evaluated": False,
     }
@@ -99,9 +90,7 @@ def train_and_save(output_dir: Path, model_version: str | None = None):
     with (output_dir / "model.joblib").open("xb") as handle:
         joblib.dump(model, handle)
 
-    with (output_dir / "metadata.json").open(
-        "x", encoding="utf-8"
-    ) as handle:
+    with (output_dir / "metadata.json").open("x", encoding="utf-8") as handle:
         json.dump(metadata, handle, indent=2)
 
     # Record provenance without changing any approved model.
@@ -122,12 +111,8 @@ def train_and_save(output_dir: Path, model_version: str | None = None):
         "seed": 2026,
         "python_version": sys.version.split()[0],
         "sklearn_version": sklearn.__version__,
-        "train_data_sha256": digest(
-            train.to_csv(index=False).encode()
-        ),
-        "development_data_sha256": digest(
-            dev.to_csv(index=False).encode()
-        ),
+        "train_data_sha256": digest(train.to_csv(index=False).encode()),
+        "development_data_sha256": digest(dev.to_csv(index=False).encode()),
         "model_sha256": file_hash(output_dir / "model.joblib"),
         "metadata_sha256": file_hash(output_dir / "metadata.json"),
         "uv_lock_sha256": file_hash(root / "uv.lock"),
@@ -141,9 +126,7 @@ def train_and_save(output_dir: Path, model_version: str | None = None):
         },
     }
 
-    with (output_dir / "manifest.json").open(
-        "x", encoding="utf-8"
-    ) as handle:
+    with (output_dir / "manifest.json").open("x", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2)
 
     return model, metadata, dev
@@ -157,29 +140,23 @@ if __name__ == "__main__":
     parser.add_argument("--model-version", required=True)
     args = parser.parse_args()
 
-    model, metadata, dev = train_and_save(
-        args.output_dir, args.model_version
-    )
+    model, metadata, dev = train_and_save(args.output_dir, args.model_version)
 
     print(json.dumps(metadata, indent=2))
 
     # Diagnostic only: inspect calibration on development data.
-    probabilities = model.predict_proba(
-        dev[metadata["features"]]
-    )[:, 1]
+    probabilities = model.predict_proba(dev[metadata["features"]])[:, 1]
 
-    calibration = pd.DataFrame({
-        "predicted": probabilities,
-        "actual": dev["is_late"].to_numpy(),
-    })
-
-    calibration["bin"] = pd.qcut(
-        calibration["predicted"], q=5, duplicates="drop"
+    calibration = pd.DataFrame(
+        {
+            "predicted": probabilities,
+            "actual": dev["is_late"].to_numpy(),
+        }
     )
 
-    summary = calibration.groupby(
-        "bin", observed=True
-    ).agg(
+    calibration["bin"] = pd.qcut(calibration["predicted"], q=5, duplicates="drop")
+
+    summary = calibration.groupby("bin", observed=True).agg(
         count=("actual", "size"),
         mean_prediction=("predicted", "mean"),
         actual_late_rate=("actual", "mean"),

@@ -1,4 +1,3 @@
-
 """Basic input drift checks for delivery predictions."""
 
 NUMERICAL = [
@@ -25,9 +24,7 @@ def detect_input_drift(reference, recent, threshold=1.0):
     for name, frame in (("reference", reference), ("recent", recent)):
         missing = set(required) - set(frame.columns)
         if missing:
-            raise ValueError(
-                f"{name} missing required columns: {sorted(missing)}"
-            )
+            raise ValueError(f"{name} missing required columns: {sorted(missing)}")
 
     # Reject monitoring windows too small for comparison.
     if len(reference) < 2 or len(recent) < 2:
@@ -35,9 +32,7 @@ def detect_input_drift(reference, recent, threshold=1.0):
 
     for column in CATEGORICAL:
         if reference[column].notna().sum() == 0:
-            raise ValueError(
-                f"All reference categories missing: {column}"
-            )
+            raise ValueError(f"All reference categories missing: {column}")
 
         for name, frame in (
             ("reference", reference),
@@ -45,9 +40,7 @@ def detect_input_drift(reference, recent, threshold=1.0):
         ):
             values = frame[column].dropna()
             if not all(isinstance(value, str) for value in values):
-                raise ValueError(
-                    f"Invalid categorical value in {name}: {column}"
-                )
+                raise ValueError(f"Invalid categorical value in {name}: {column}")
 
     drifted_features = []
 
@@ -82,9 +75,8 @@ def detect_input_drift(reference, recent, threshold=1.0):
         baseline_std = baseline.std(ddof=0)
         shift = abs(current.mean() - baseline_mean)
 
-        if (
-            (baseline_std == 0 and shift > 0)
-            or (baseline_std > 0 and shift / baseline_std > threshold)
+        if (baseline_std == 0 and shift > 0) or (
+            baseline_std > 0 and shift / baseline_std > threshold
         ):
             drifted_features.append(column)
 
@@ -119,23 +111,16 @@ def detect_input_drift(reference, recent, threshold=1.0):
         categories = baseline_counts.index.union(current_counts.index)
 
         tvd = 0.5 * sum(
-            abs(
-                baseline_counts.get(category, 0.0)
-                - current_counts.get(category, 0.0)
-            )
+            abs(baseline_counts.get(category, 0.0) - current_counts.get(category, 0.0))
             for category in categories
         )
 
-        unknown = (
-            set(recent[column].dropna())
-            - set(reference[column].dropna())
-        )
+        unknown = set(recent[column].dropna()) - set(reference[column].dropna())
 
         if (
             unknown
             or tvd > categorical_threshold
-            or abs(current_missing - baseline_missing)
-            > missingness_threshold
+            or abs(current_missing - baseline_missing) > missingness_threshold
         ):
             drifted_features.append(column)
 
@@ -147,10 +132,7 @@ def run_monitor_scenario(scenario: str) -> dict:
     from modelrescue.data import generate_delivery_data
     from modelrescue.modeling import split_by_parcel_time
 
-    if scenario not in (
-        "baseline", "shifted",
-        "frequency_shift", "numeric_missing"
-    ):
+    if scenario not in ("baseline", "shifted", "frequency_shift", "numeric_missing"):
         raise ValueError("Unknown monitoring scenario")
 
     df = generate_delivery_data(n_parcels=1000, seed=2026)
@@ -158,9 +140,7 @@ def run_monitor_scenario(scenario: str) -> dict:
 
     # Only training-partition, pre-dispatch fields.
     columns = CATEGORICAL + NUMERICAL
-    reference = (
-        train.drop_duplicates(subset="parcel_id")[columns].copy()
-    )
+    reference = train.drop_duplicates(subset="parcel_id")[columns].copy()
     recent = reference.copy()
 
     if scenario == "shifted":
@@ -171,9 +151,7 @@ def run_monitor_scenario(scenario: str) -> dict:
     elif scenario == "numeric_missing":
         recent["planned_distance_km"] = float("nan")
 
-    alerts = detect_input_drift(
-        reference, recent, threshold=1.0
-    )
+    alerts = detect_input_drift(reference, recent, threshold=1.0)
 
     import math
 
@@ -193,26 +171,20 @@ def run_monitor_scenario(scenario: str) -> dict:
             "recent_mean": finite_or_none(current.mean()),
             "standardized_mean_shift": (
                 finite_or_none(abs(current.mean() - baseline.mean()) / std)
-                if std > 0 else None
+                if std > 0
+                else None
             ),
             "reference_missing": int(baseline.isna().sum()),
             "recent_missing": int(current.isna().sum()),
         }
 
     for column in CATEGORICAL:
-        unknown = sorted(
-            set(recent[column].dropna())
-            - set(reference[column].dropna())
-        )
+        unknown = sorted(set(recent[column].dropna()) - set(reference[column].dropna()))
 
         details[column] = {
             "unknown_categories": unknown,
-            "reference_missing": int(
-                reference[column].isna().sum()
-            ),
-            "recent_missing": int(
-                recent[column].isna().sum()
-            ),
+            "reference_missing": int(reference[column].isna().sum()),
+            "recent_missing": int(recent[column].isna().sum()),
         }
 
     # Include measured drift values in the API report.
@@ -222,64 +194,57 @@ def run_monitor_scenario(scenario: str) -> dict:
         baseline = reference[column].dropna()
         current = recent[column].dropna()
 
-        details[column].update({
-            "status": "ALERT" if column in alerts else "OK",
-            "reference_count": int(len(baseline)),
-            "recent_count": int(len(current)),
-            "reference_missing_rate": float(
-                reference[column].isna().mean()
-            ),
-            "recent_missing_rate": float(
-                recent[column].isna().mean()
-            ),
-            "missingness_threshold": 0.10,
-            "mean_shift_threshold_std": 1.0,
-            "ks_distance": (
-                float(ks_2samp(baseline, current).statistic)
-                if len(baseline) and len(current)
-                else None
-            ),
-            "ks_threshold": 0.30,
-        })
+        details[column].update(
+            {
+                "status": "ALERT" if column in alerts else "OK",
+                "reference_count": int(len(baseline)),
+                "recent_count": int(len(current)),
+                "reference_missing_rate": float(reference[column].isna().mean()),
+                "recent_missing_rate": float(recent[column].isna().mean()),
+                "missingness_threshold": 0.10,
+                "mean_shift_threshold_std": 1.0,
+                "ks_distance": (
+                    float(ks_2samp(baseline, current).statistic)
+                    if len(baseline) and len(current)
+                    else None
+                ),
+                "ks_threshold": 0.30,
+            }
+        )
 
     for column in CATEGORICAL:
         baseline_counts = (
-            reference[column].astype("string")
+            reference[column]
+            .astype("string")
             .fillna("__MISSING__")
             .value_counts(normalize=True)
         )
         current_counts = (
-            recent[column].astype("string")
+            recent[column]
+            .astype("string")
             .fillna("__MISSING__")
             .value_counts(normalize=True)
         )
 
-        categories = baseline_counts.index.union(
-            current_counts.index
-        )
+        categories = baseline_counts.index.union(current_counts.index)
 
         tvd = 0.5 * sum(
-            abs(
-                baseline_counts.get(category, 0.0)
-                - current_counts.get(category, 0.0)
-            )
+            abs(baseline_counts.get(category, 0.0) - current_counts.get(category, 0.0))
             for category in categories
         )
 
-        details[column].update({
-            "status": "ALERT" if column in alerts else "OK",
-            "reference_count": int(reference[column].notna().sum()),
-            "recent_count": int(recent[column].notna().sum()),
-            "reference_missing_rate": float(
-                reference[column].isna().mean()
-            ),
-            "recent_missing_rate": float(
-                recent[column].isna().mean()
-            ),
-            "missingness_threshold": 0.10,
-            "total_variation_distance": float(tvd),
-            "tvd_threshold": 0.25,
-        })
+        details[column].update(
+            {
+                "status": "ALERT" if column in alerts else "OK",
+                "reference_count": int(reference[column].notna().sum()),
+                "recent_count": int(recent[column].notna().sum()),
+                "reference_missing_rate": float(reference[column].isna().mean()),
+                "recent_missing_rate": float(recent[column].isna().mean()),
+                "missingness_threshold": 0.10,
+                "total_variation_distance": float(tvd),
+                "tvd_threshold": 0.25,
+            }
+        )
 
     return {
         "scenario": scenario,

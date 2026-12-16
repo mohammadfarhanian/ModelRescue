@@ -23,6 +23,11 @@ jobs:
       - name: Install locked Python environment
         run: uv sync --locked
 
+      - name: Ruff lint and formatting
+        run: |
+          uv run --frozen ruff check src scripts tests
+          uv run --frozen ruff format --check src scripts tests
+
       - name: Confirm pinned runtime
         run: |
           PYTHONPATH=src:. uv run --frozen python - <<'PY'

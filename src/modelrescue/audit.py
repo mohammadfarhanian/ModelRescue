@@ -12,11 +12,7 @@ FORBIDDEN_FEATURES = {
 
 def find_forbidden_features(features: list[str]) -> list[str]:
     """Return forbidden features in their original order."""
-    return [
-        feature
-        for feature in features
-        if feature in FORBIDDEN_FEATURES
-    ]
+    return [feature for feature in features if feature in FORBIDDEN_FEATURES]
 
 
 def find_shared_parcel_ids(
@@ -42,9 +38,7 @@ def build_audit_summary(
     return {
         "forbidden_features": find_forbidden_features(features),
         "duplicate_parcel_rows": count_duplicate_parcels(df),
-        "shared_parcel_ids": find_shared_parcel_ids(
-            train_ids, test_ids
-        ),
+        "shared_parcel_ids": find_shared_parcel_ids(train_ids, test_ids),
         "train_rows": len(train_ids),
         "test_rows": len(test_ids),
     }

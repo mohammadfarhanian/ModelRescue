@@ -9,7 +9,6 @@ from fastapi.testclient import TestClient
 
 from modelrescue.api import app
 
-
 VALID = {
     "depot_id": "D01",
     "service_level": "standard",
@@ -29,9 +28,11 @@ class FakePredictor:
     version = "v1"
 
     def __init__(self):
-        preprocess = SimpleNamespace(transformers_=[
-            ("categorical", FakeEncoder(), ["depot_id", "service_level"])
-        ])
+        preprocess = SimpleNamespace(
+            transformers_=[
+                ("categorical", FakeEncoder(), ["depot_id", "service_level"])
+            ]
+        )
         self.model = SimpleNamespace(named_steps={"preprocess": preprocess})
 
     def predict(self, values):
@@ -60,7 +61,9 @@ def test_versioned_prediction_and_compatibility_alias(client):
     legacy = client.post("/predict", json=VALID)
     assert legacy.status_code == 200
     assert legacy.json() == {
-        "late_probability": 0.25, "model_version": "v1", "warnings": []
+        "late_probability": 0.25,
+        "model_version": "v1",
+        "warnings": [],
     }
 
 
@@ -77,24 +80,27 @@ def test_ready_with_verified_model(client):
     assert result.json()["model_version"] == "v1"
 
 
-@pytest.mark.parametrize("change", [
-    {"planned_distance_km": 0.0},
-    {"planned_distance_km": 1e308},
-    {"planned_distance_km": "1e309"},
-    {"parcel_weight_kg": -1.0},
-    {"parcel_weight_kg": 1e308},
-    {"promised_duration_min": 999999},
-    {"promised_duration_min": "180"},
-    {"dispatch_hour": 24},
-    {"dispatch_weekday": 7},
-    {"depot_id": "bad depot!"},
-    {"depot_id": "D" * 50},
-    {"service_level": "unknown"},
-    {"final_status": "late"},
-    {"actual_duration_min": 150},
-    {"delivered_at": "2026-01-02"},
-    {"is_late": 1},
-])
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"planned_distance_km": 0.0},
+        {"planned_distance_km": 1e308},
+        {"planned_distance_km": "1e309"},
+        {"parcel_weight_kg": -1.0},
+        {"parcel_weight_kg": 1e308},
+        {"promised_duration_min": 999999},
+        {"promised_duration_min": "180"},
+        {"dispatch_hour": 24},
+        {"dispatch_weekday": 7},
+        {"depot_id": "bad depot!"},
+        {"depot_id": "D" * 50},
+        {"service_level": "unknown"},
+        {"final_status": "late"},
+        {"actual_duration_min": 150},
+        {"delivered_at": "2026-01-02"},
+        {"is_late": 1},
+    ],
+)
 def test_bad_input_is_422(client, change):
     request = {**VALID, **change}
     response = client.post("/v1/predict-delay", json=request)
@@ -117,14 +123,22 @@ def test_invalid_model_probability_fails_closed(client, monkeypatch):
 
 
 def test_precomputed_audits_are_redacted(client, tmp_path, monkeypatch):
-    (tmp_path / "legacy_audit.json").write_text(json.dumps({
-        "status": "EXPECTED_INVALID",
-        "findings": {"AUD-SPLIT-001": ["P00016"]},
-    }))
-    (tmp_path / "repaired_audit.json").write_text(json.dumps({
-        "status": "PASS",
-        "checks": {"no_cross_split_overlap": True},
-    }))
+    (tmp_path / "legacy_audit.json").write_text(
+        json.dumps(
+            {
+                "status": "EXPECTED_INVALID",
+                "findings": {"AUD-SPLIT-001": ["P00016"]},
+            }
+        )
+    )
+    (tmp_path / "repaired_audit.json").write_text(
+        json.dumps(
+            {
+                "status": "PASS",
+                "checks": {"no_cross_split_overlap": True},
+            }
+        )
+    )
     monkeypatch.setenv("MODELRESCUE_AUDIT_DIR", str(tmp_path))
     response = client.get("/v1/audit-findings")
     assert response.status_code == 200

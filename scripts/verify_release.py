@@ -3,6 +3,7 @@
 Use --strict to fail nonzero while owner/CI/recording obligations remain.
 Does not present a green test suite as final product acceptance.
 """
+
 import argparse
 import json
 import platform
@@ -25,9 +26,15 @@ def main():
     replay = verify_holdout()
     missing = []
     for filename in (
-        "data/README.md", "docs/startup.md", "docs/operator_runbook.md",
-        "docs/case_study.md", "docs/privacy_security.md", "docs/data_rights_and_provenance.md",
-        "reports/release_acceptance.md", "scripts/run_e2e_demo.py", "uv.lock",
+        "data/README.md",
+        "docs/startup.md",
+        "docs/operator_runbook.md",
+        "docs/case_study.md",
+        "docs/privacy_security.md",
+        "docs/data_rights_and_provenance.md",
+        "reports/release_acceptance.md",
+        "scripts/run_e2e_demo.py",
+        "uv.lock",
     ):
         if not (ROOT / filename).is_file():
             missing.append(filename)
@@ -40,10 +47,15 @@ def main():
     if missing:
         blockers.insert(0, f"Required files absent: {missing}")
     report = {
-        "status": "NOT_ACCEPTED", "technical_history_hashes": inventory,
+        "status": "NOT_ACCEPTED",
+        "technical_history_hashes": inventory,
         "historical_holdout_replay": replay["status"],
-        "runtime": {"python": platform.python_version(), "scikit_learn": sklearn.__version__},
-        "synthetic_only": True, "blockers": blockers,
+        "runtime": {
+            "python": platform.python_version(),
+            "scikit_learn": sklearn.__version__,
+        },
+        "synthetic_only": True,
+        "blockers": blockers,
     }
     print(json.dumps(report, indent=2))
     if args.out:

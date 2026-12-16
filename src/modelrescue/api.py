@@ -7,11 +7,11 @@ import math
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 from uuid import uuid4
 
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Literal
 
 from modelrescue.contracts import (
     FEATURE_CONTRACT,
@@ -35,8 +35,12 @@ async def lifespan(app: FastAPI):
         if os.getenv("MODELRESCUE_APPROVED_MODELS"):
             app.state.manager = ModelManager(
                 registry_path=os.environ["MODELRESCUE_APPROVED_MODELS"],
-                versions_dir=os.getenv("MODELRESCUE_VERSIONS_DIR", "artifacts/versions"),
-                active_pointer=os.getenv("MODELRESCUE_ACTIVE_POINTER", ".runtime/active_model.json"),
+                versions_dir=os.getenv(
+                    "MODELRESCUE_VERSIONS_DIR", "artifacts/versions"
+                ),
+                active_pointer=os.getenv(
+                    "MODELRESCUE_ACTIVE_POINTER", ".runtime/active_model.json"
+                ),
             )
         else:
             app.state.predictor = ModelPredictor(artifact_dir)
@@ -77,13 +81,9 @@ def _predict_impl(request: PredictionRequest):
     values = request.model_dump()
 
     try:
-        quality_flags = prediction_quality_flags(
-            predictor, values
-        )
+        quality_flags = prediction_quality_flags(predictor, values)
     except UnsupportedServiceLevel as exc:
-        raise HTTPException(
-            status_code=422, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     try:
         raw = predictor.predict(values)
@@ -137,7 +137,7 @@ def _read_audit_json(path):
         raise HTTPException(503, "Audit evidence unavailable")
     try:
         return json.loads(path.read_text())
-    except (ValueError, OSError):
+    except ValueError, OSError:
         raise HTTPException(503, "Audit evidence unavailable")
 
 
@@ -151,17 +151,21 @@ def audit_findings():
 
     findings = []
     for code, affected in sorted(legacy["findings"].items()):
-        severity, description = _AUDIT_DETAILS.get(code, ("unknown", "Unknown audit finding"))
+        severity, description = _AUDIT_DETAILS.get(
+            code, ("unknown", "Unknown audit finding")
+        )
         affected_count = len(affected) if isinstance(affected, list) else int(affected)
-        findings.append({
-            "finding_id": code,
-            "code": code,
-            "severity": severity,
-            "status": "DETECTED" if affected_count else "NOT_DETECTED",
-            "description": description,
-            "affected_count": affected_count,
-            "evidence_source": "reports/legacy_audit.json",
-        })
+        findings.append(
+            {
+                "finding_id": code,
+                "code": code,
+                "severity": severity,
+                "status": "DETECTED" if affected_count else "NOT_DETECTED",
+                "description": description,
+                "affected_count": affected_count,
+                "evidence_source": "reports/legacy_audit.json",
+            }
+        )
 
     return {
         "dataset": "synthetic_legacy_seed_2026",
@@ -197,7 +201,9 @@ def current_model():
 
 
 @app.post("/v1/models/rollback")
-def rollback(request: RollbackRequest, authorization: str | None = Header(default=None)):
+def rollback(
+    request: RollbackRequest, authorization: str | None = Header(default=None)
+):
     token = os.getenv("MODELRESCUE_OPERATOR_TOKEN")
     if not token:
         raise HTTPException(503, "Rollback disabled")

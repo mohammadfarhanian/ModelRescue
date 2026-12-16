@@ -4,7 +4,6 @@ import hashlib
 import json
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 # The original training script was archived before its safety fix.
@@ -21,9 +20,7 @@ def verify_v1_history(root: Path = ROOT) -> int:
     failures = []
 
     for original_path, expected_hash in checksums.items():
-        verification_path = ARCHIVED_SOURCES.get(
-            original_path, original_path
-        )
+        verification_path = ARCHIVED_SOURCES.get(original_path, original_path)
         path = root / verification_path
 
         if not path.is_file():

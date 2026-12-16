@@ -1,4 +1,3 @@
-
 from sklearn.model_selection import train_test_split
 
 from modelrescue.data import generate_delivery_data
@@ -18,17 +17,11 @@ def test_frozen_split_manifest():
 def test_legacy_preprocessing_uses_legacy_train_split():
     df = generate_delivery_data(50, seed=2026)
 
-    random_train, _ = train_test_split(
-        df, test_size=0.25, random_state=2026
-    )
+    random_train, _ = train_test_split(df, test_size=0.25, random_state=2026)
 
-    fit_ids = set(
-        demonstrate_global_preprocessing_fit(df)["fit_parcel_ids"]
-    )
+    fit_ids = set(demonstrate_global_preprocessing_fit(df)["fit_parcel_ids"])
 
-    expected = sorted(
-        fit_ids - set(random_train["parcel_id"])
-    )
+    expected = sorted(fit_ids - set(random_train["parcel_id"]))
 
     actual = run_audit("legacy")["findings"]["AUD-PREPROC-001"]
 

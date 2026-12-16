@@ -1,4 +1,3 @@
-
 from modelrescue.data import generate_delivery_data
 
 

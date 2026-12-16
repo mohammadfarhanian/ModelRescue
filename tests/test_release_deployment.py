@@ -1,4 +1,5 @@
 """Release-focused tests independent of Docker and network services."""
+
 import json
 import socket
 import subprocess
@@ -41,16 +42,18 @@ def test_smoke_and_benchmark_use_same_isolated_base_url(monkeypatch):
 
 def test_compose_uses_configurable_localhost_port():
     text = (ROOT / "docker-compose.yml").read_text()
-    assert '127.0.0.1:${MODELRESCUE_HOST_PORT:-8002}:8000' in text
-    assert 'modelrescue_state:/app/.runtime' in text
+    assert "127.0.0.1:${MODELRESCUE_HOST_PORT:-8002}:8000" in text
+    assert "modelrescue_state:/app/.runtime" in text
 
 
 def test_collector_script_parses_and_isolates_project():
-    subprocess.run(["bash", "-n", "scripts/collect_mmd_evidence.sh"], cwd=ROOT, check=True)
+    subprocess.run(
+        ["bash", "-n", "scripts/collect_mmd_evidence.sh"], cwd=ROOT, check=True
+    )
     script = (ROOT / "scripts/collect_mmd_evidence.sh").read_text()
     assert 'COMPOSE_PROJECT_NAME="modelrescue_review_$$"' in script
-    assert 'python3 scripts/allocate_demo_port.py' in script
-    assert 'docker compose down -v' in script
+    assert "python3 scripts/allocate_demo_port.py" in script
+    assert "docker compose down -v" in script
 
 
 def test_ready_wait_retries_until_approved_model_loads():
@@ -120,6 +123,7 @@ def test_docker_runtime_pin_and_actual_verification():
 def test_loopback_requests_ignore_environment_proxies(monkeypatch):
     """A configured global proxy must not intercept disposable local HTTP."""
     import urllib.request
+
     from scripts.local_http import open_local
 
     class Handler(BaseHTTPRequestHandler):
@@ -144,7 +148,9 @@ def test_loopback_requests_ignore_environment_proxies(monkeypatch):
         worker.start()
         try:
             base = f"http://127.0.0.1:{httpd.server_address[1]}"
-            with open_local(urllib.request.Request(base + "/ready"), timeout=2) as response:
+            with open_local(
+                urllib.request.Request(base + "/ready"), timeout=2
+            ) as response:
                 assert json.load(response)["model_version"] == "v1"
             result = wait_until_ready(base, timeout=2, interval=0.01)
             assert result["status"] == "PASS"

@@ -28,19 +28,13 @@ def load_verified_bytes(
         not isinstance(expected_hash, str)
         or re.fullmatch(r"[0-9a-f]{64}", expected_hash) is None
     ):
-        raise ValueError(
-            "Missing or invalid trusted SHA-256"
-        )
+        raise ValueError("Missing or invalid trusted SHA-256")
 
     data = path.read_bytes()
     actual_hash = hashlib.sha256(data).hexdigest()
 
-    if not hmac.compare_digest(
-        actual_hash, expected_hash
-    ):
-        raise ValueError(
-            f"Artifact integrity failure: {path.name}"
-        )
+    if not hmac.compare_digest(actual_hash, expected_hash):
+        raise ValueError(f"Artifact integrity failure: {path.name}")
 
     return data
 
@@ -57,25 +51,14 @@ def _validate_metadata(
 
     version = metadata.get("model_version")
 
-    if (
-        not isinstance(version, str)
-        or not version
-        or version.strip() != version
-    ):
+    if not isinstance(version, str) or not version or version.strip() != version:
         raise ValueError("Invalid model version")
 
     features = metadata.get("features")
-    expected_features = list(
-        PredictionRequest.model_fields
-    )
+    expected_features = list(PredictionRequest.model_fields)
 
-    if (
-        not isinstance(features, list)
-        or features != expected_features
-    ):
-        raise ValueError(
-            "Metadata feature contract mismatch"
-        )
+    if not isinstance(features, list) or features != expected_features:
+        raise ValueError("Metadata feature contract mismatch")
 
     return version, features
 
@@ -83,9 +66,7 @@ def _validate_metadata(
 def _positive_class_index(model) -> int:
     """Identify late-delivery probability by class label."""
 
-    classes = np.asarray(
-        getattr(model, "classes_", [])
-    )
+    classes = np.asarray(getattr(model, "classes_", []))
 
     if (
         classes.shape != (2,)
@@ -94,13 +75,9 @@ def _positive_class_index(model) -> int:
         or np.count_nonzero(classes == 1) != 1
         or np.count_nonzero(classes == 0) != 1
     ):
-        raise ValueError(
-            "Model must expose binary classes 0 and 1"
-        )
+        raise ValueError("Model must expose binary classes 0 and 1")
 
-    return int(
-        np.flatnonzero(classes == 1)[0]
-    )
+    return int(np.flatnonzero(classes == 1)[0])
 
 
 class ModelPredictor:
@@ -116,14 +93,10 @@ class ModelPredictor:
         artifact_dir = Path(artifact_dir)
 
         if model_sha256 is None:
-            model_sha256 = os.environ.get(
-                "MODELRESCUE_MODEL_SHA256"
-            )
+            model_sha256 = os.environ.get("MODELRESCUE_MODEL_SHA256")
 
         if metadata_sha256 is None:
-            metadata_sha256 = os.environ.get(
-                "MODELRESCUE_METADATA_SHA256"
-            )
+            metadata_sha256 = os.environ.get("MODELRESCUE_METADATA_SHA256")
 
         model_bytes = load_verified_bytes(
             artifact_dir / "model.joblib",
@@ -135,34 +108,19 @@ class ModelPredictor:
             metadata_sha256,
         )
 
-        version, features = _validate_metadata(
-            metadata_bytes
-        )
+        version, features = _validate_metadata(metadata_bytes)
 
         # Only deserialize trusted artifacts, using the exact
         # bytes that passed integrity verification.
-        model = joblib.load(
-            io.BytesIO(model_bytes)
-        )
+        model = joblib.load(io.BytesIO(model_bytes))
 
-        if not callable(
-            getattr(model, "predict_proba", None)
-        ):
-            raise ValueError(
-                "Model does not support predict_proba"
-            )
+        if not callable(getattr(model, "predict_proba", None)):
+            raise ValueError("Model does not support predict_proba")
 
-        fitted_features = getattr(
-            model, "feature_names_in_", None
-        )
+        fitted_features = getattr(model, "feature_names_in_", None)
 
-        if (
-            fitted_features is None
-            or list(fitted_features) != features
-        ):
-            raise ValueError(
-                "Model feature schema mismatch"
-            )
+        if fitted_features is None or list(fitted_features) != features:
+            raise ValueError("Model feature schema mismatch")
 
         positive_index = _positive_class_index(model)
 
@@ -174,27 +132,16 @@ class ModelPredictor:
     def predict(self, values: dict) -> dict:
         """Validate inputs and return late-delivery probability."""
 
-        values = PredictionRequest.model_validate(
-            values
-        ).model_dump()
+        values = PredictionRequest.model_validate(values).model_dump()
 
-        quality_flags = prediction_quality_flags(
-            self, values
-        )
+        quality_flags = prediction_quality_flags(self, values)
 
         row = pd.DataFrame([values])[self.features]
 
-        probabilities = np.asarray(
-            self.model.predict_proba(row)
-        )
+        probabilities = np.asarray(self.model.predict_proba(row))
 
-        if (
-            probabilities.shape != (1, 2)
-            or probabilities.dtype.kind not in "iuf"
-        ):
-            raise ValueError(
-                "Invalid model probability output"
-            )
+        if probabilities.shape != (1, 2) or probabilities.dtype.kind not in "iuf":
+            raise ValueError("Invalid model probability output")
 
         if (
             not np.isfinite(probabilities).all()
@@ -207,13 +154,9 @@ class ModelPredictor:
                 atol=1e-6,
             )
         ):
-            raise ValueError(
-                "Model produced invalid probabilities"
-            )
+            raise ValueError("Model produced invalid probabilities")
 
-        probability = float(
-            probabilities[0, self.positive_class_index]
-        )
+        probability = float(probabilities[0, self.positive_class_index])
 
         return {
             "late_probability": probability,

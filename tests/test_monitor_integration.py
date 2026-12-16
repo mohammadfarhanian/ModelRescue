@@ -33,15 +33,21 @@ def test_monitor_api():
     assert response.status_code == 200
     assert response.json()["status"] == "ALERT"
 
-    assert client.post(
-        "/v1/monitor/run",
-        json={"scenario": "unknown"},
-    ).status_code == 422
+    assert (
+        client.post(
+            "/v1/monitor/run",
+            json={"scenario": "unknown"},
+        ).status_code
+        == 422
+    )
 
-    assert client.post(
-        "/v1/monitor/run",
-        json={
-            "scenario": "baseline",
-            "file_path": "/etc/passwd",
-        },
-    ).status_code == 422
+    assert (
+        client.post(
+            "/v1/monitor/run",
+            json={
+                "scenario": "baseline",
+                "file_path": "/etc/passwd",
+            },
+        ).status_code
+        == 422
+    )

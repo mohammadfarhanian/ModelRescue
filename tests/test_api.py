@@ -1,10 +1,10 @@
+import hashlib
 
 import pytest
 from fastapi.testclient import TestClient
 
-from scripts.train import train_and_save
 from modelrescue.api import app
-import hashlib
+from scripts.train import train_and_save
 
 VALID_REQUEST = {
     "depot_id": "D01",
@@ -23,20 +23,14 @@ def client(tmp_path, monkeypatch):
 
     monkeypatch.setenv(
         "MODELRESCUE_MODEL_SHA256",
-        hashlib.sha256(
-            (tmp_path / "model.joblib").read_bytes()
-        ).hexdigest(),
+        hashlib.sha256((tmp_path / "model.joblib").read_bytes()).hexdigest(),
     )
     monkeypatch.setenv(
         "MODELRESCUE_METADATA_SHA256",
-        hashlib.sha256(
-            (tmp_path / "metadata.json").read_bytes()
-        ).hexdigest(),
+        hashlib.sha256((tmp_path / "metadata.json").read_bytes()).hexdigest(),
     )
 
-    monkeypatch.setenv(
-        "MODELRESCUE_ARTIFACT_DIR", str(tmp_path)
-    )
+    monkeypatch.setenv("MODELRESCUE_ARTIFACT_DIR", str(tmp_path))
 
     with TestClient(app) as test_client:
         yield test_client
@@ -45,9 +39,7 @@ def client(tmp_path, monkeypatch):
 def test_valid_prediction(client):
     assert client.get("/ready").json()["ready"] is True
 
-    response = client.post(
-        "/predict", json=VALID_REQUEST
-    )
+    response = client.post("/predict", json=VALID_REQUEST)
 
     assert response.status_code == 200
     result = response.json()
@@ -63,39 +55,25 @@ def test_rejects_invalid_fields(client):
         "final_status": "late",
     }
 
-    assert client.post(
-        "/predict", json=invalid
-    ).status_code == 422
+    assert client.post("/predict", json=invalid).status_code == 422
 
     invalid = {
         **VALID_REQUEST,
         "planned_distance_km": -5,
     }
 
-    assert client.post(
-        "/predict", json=invalid
-    ).status_code == 422
+    assert client.post("/predict", json=invalid).status_code == 422
 
 
-def test_corrupted_artifact_is_not_served(
-    tmp_path, monkeypatch
-):
-    (tmp_path / "model.joblib").write_bytes(
-        b"corrupted model"
-    )
+def test_corrupted_artifact_is_not_served(tmp_path, monkeypatch):
+    (tmp_path / "model.joblib").write_bytes(b"corrupted model")
 
-    monkeypatch.setenv(
-        "MODELRESCUE_ARTIFACT_DIR", str(tmp_path)
-    )
+    monkeypatch.setenv("MODELRESCUE_ARTIFACT_DIR", str(tmp_path))
 
     with TestClient(app) as test_client:
-        assert test_client.get(
-            "/ready"
-        ).status_code == 503
+        assert test_client.get("/ready").status_code == 503
 
-        assert test_client.post(
-            "/predict", json=VALID_REQUEST
-        ).status_code == 503
+        assert test_client.post("/predict", json=VALID_REQUEST).status_code == 503
 
 
 @pytest.mark.parametrize(
@@ -112,5 +90,3 @@ def test_rejects_invalid_numeric_values(client, field, value):
     response = client.post("/predict", json=payload)
 
     assert response.status_code == 422
-
-

@@ -1,3 +1,4 @@
+import pytest
 
 from modelrescue.data import generate_delivery_data
 
@@ -35,23 +36,15 @@ def test_split_respects_chronological_order():
 
     train, dev, holdout = split_by_parcel_time(df)
 
-    assert (
-        train["planned_dispatch_at"].max()
-        < dev["planned_dispatch_at"].min()
-    )
+    assert train["planned_dispatch_at"].max() < dev["planned_dispatch_at"].min()
 
-    assert (
-        dev["planned_dispatch_at"].max()
-        < holdout["planned_dispatch_at"].min()
-    )
+    assert dev["planned_dispatch_at"].max() < holdout["planned_dispatch_at"].min()
 
-
-import pytest
 
 def test_dummy_baseline_uses_unique_training_parcels():
     from modelrescue.modeling import (
-        train_dummy_baseline,
         split_by_parcel_time,
+        train_dummy_baseline,
     )
 
     df = generate_delivery_data(n_parcels=1000, seed=2026)
@@ -75,15 +68,13 @@ def test_dummy_baseline_uses_unique_training_parcels():
     assert len(probabilities) == 200
 
     # 140 late parcels among 600 unique training parcels.
-    assert all(
-        p == pytest.approx(140 / 600)
-        for p in probabilities
-    )
+    assert all(p == pytest.approx(140 / 600) for p in probabilities)
 
 
 def test_logistic_baseline_ignores_outcome_features():
     import numpy as np
     from sklearn.pipeline import Pipeline
+
     from modelrescue.modeling import (
         split_by_parcel_time,
         train_logistic_baseline,
@@ -120,6 +111,7 @@ def test_logistic_baseline_ignores_outcome_features():
 
 def test_scaler_uses_training_data_only():
     import numpy as np
+
     from modelrescue.modeling import (
         split_by_parcel_time,
         train_logistic_baseline,

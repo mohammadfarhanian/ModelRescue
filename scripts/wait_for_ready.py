@@ -1,14 +1,15 @@
 """Wait for real approved-model readiness rather than process liveness."""
+
 import argparse
 import json
 import os
 import time
 import urllib.error
 import urllib.request
-
-from scripts.local_http import open_local
 from datetime import datetime, timezone
 from pathlib import Path
+
+from scripts.local_http import open_local
 
 
 def wait_until_ready(base_url: str, timeout: float = 60.0, interval: float = 0.25):
@@ -23,7 +24,11 @@ def wait_until_ready(base_url: str, timeout: float = 60.0, interval: float = 0.2
                 url, timeout=min(1.0, max(0.1, deadline - time.monotonic()))
             ) as response:
                 result = json.load(response)
-                if response.status == 200 and result.get("ready") is True and result.get("model_version"):
+                if (
+                    response.status == 200
+                    and result.get("ready") is True
+                    and result.get("model_version")
+                ):
                     return {
                         "status": "PASS",
                         "base_url": base_url.rstrip("/"),
@@ -40,7 +45,9 @@ def wait_until_ready(base_url: str, timeout: float = 60.0, interval: float = 0.2
         except (OSError, ValueError, KeyError, TypeError) as exc:
             last_error = f"{type(exc).__name__}: {exc}"
         time.sleep(min(interval, max(0.0, deadline - time.monotonic())))
-    raise RuntimeError(f"Approved model not ready after {timeout:.1f}s at {url}: {last_error}")
+    raise RuntimeError(
+        f"Approved model not ready after {timeout:.1f}s at {url}: {last_error}"
+    )
 
 
 def main():

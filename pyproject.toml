@@ -12,14 +12,36 @@ dependencies = [
     "scikit-learn==1.9.1",
     "scipy==1.18.1",
     "joblib==1.6.0",
+    "pydantic==2.14.3",
 ]
 
 [dependency-groups]
 dev = [
     "pytest==9.2.0",
     "httpx==0.28.1",
+    "ruff>=0.17.7",
 ]
 
 [build-system]
 requires = ["uv_build>=0.13.4,<0.14"]
 build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+force-exclude = true
+
+# Preserve exact historical source bytes required by the v1 manifest.
+extend-exclude = [
+    "src/modelrescue/data.py",
+    "src/modelrescue/modeling.py",
+    "scripts/evaluate_holdout.py",
+    "evaluations/v1/historical_sources",
+]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
