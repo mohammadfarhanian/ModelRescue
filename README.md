@@ -116,7 +116,7 @@ and there is no automated retraining system.
 ## For clients and independent reviewers
 
 - [Client-facing project summary](docs/upwork_portfolio.md)
-- [Final acceptance checklist](docs/finish_checklist.md)
+- [Release verification](reports/release_acceptance.md)
 - [Recording guide](docs/recording_checklist.md)
 
 **Publication status:** not yet accepted for public client-facing release; genuine CI,

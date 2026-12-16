@@ -28,7 +28,7 @@ A model's reported score can be useless if features were unavailable at predicti
 - [Historical v1 evidence](../evaluations/v1/manifest.json)
 - [Release limitations](../KNOWN_LIMITATIONS.md)
 - Recording: **NOT YET AVAILABLE** — replace this line with an actual recording URL after making and checking it.
-- CI: **NOT YET VERIFIED** — replace this line with an actual successful job URL only after GitHub Actions runs.
+- [Historical successful CI](https://github.com/mohammadfarhanian/ModelRescue/actions/runs/44922757668). Verification of the cleanup revision is tracked in the current release report.
 
 **Claims to avoid**
 

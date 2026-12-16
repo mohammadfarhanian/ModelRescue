@@ -2,7 +2,7 @@
   "status": "PASS",
   "synthetic_only": true,
   "runtime": {
-    "python": "3.13.5"
+    "python": "3.14.8"
   },
   "note": "Local live HTTP demo; no Docker or GitHub CI claim; v1 is archival",
   "steps": [

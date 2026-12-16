@@ -1,0 +1,15 @@
+{
+  "generated_at_utc": "2026-12-16T09:06:05.403867+00:00",
+  "source_commit": "ffca172e9bbdda2748c22bf37534c81282477e93",
+  "python": "3.14.8",
+  "scikit_learn": "1.9.1",
+  "scipy": "1.18.1",
+  "pandas": "3.1.1",
+  "numpy": "2.5.5",
+  "pydantic": "2.14.3",
+  "os": "Linux",
+  "architecture": "x86_64",
+  "verification_scope": "local_pinned_environment",
+  "docker_verified_by_this_run": false,
+  "remote_ci_verified_by_this_run": false
+}

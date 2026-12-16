@@ -22,7 +22,7 @@ Host port 8002 maps to internal port 8000. `/health` checks process liveness; `/
 
 Install uv and Python 3.14. From the repository root:
 
-    uv sync --frozen
+    uv sync --locked
     export MODELRESCUE_APPROVED_MODELS=configs/approved_models.json
     export MODELRESCUE_VERSIONS_DIR=artifacts/versions
     export MODELRESCUE_ACTIVE_POINTER=.runtime/local_active_model.json
@@ -62,7 +62,8 @@ The monitor observes unlabeled input distribution shifts, **not** observed predi
 
     PYTHONPATH=src:. uv run --frozen python scripts/verify_v1_history.py
     PYTHONPATH=src:. uv run --frozen python scripts/verify_holdout.py
-    PYTHONPATH=src:. uv run --frozen python scripts/run_e2e_demo.py --out evidence/MR-03/e2e.json
+    DEMO_OUT="$(mktemp -d)"
+    PYTHONPATH=src:. uv run --frozen python scripts/run_e2e_demo.py --out "$DEMO_OUT/e2e.json"
     PYTHONPATH=src:. uv run --frozen python -m pytest -q
 
 Do **not** run `scripts/train.py` without explicit new `--output-dir` and `--model-version`; only new unapproved candidates may be created. The archived v1 final holdout is already evaluated. See [operator runbook](operator_runbook.md), [privacy](privacy_security.md), and [rights ledger](data_rights_and_provenance.md). Rollback remains disabled without the optional `MODELRESCUE_OPERATOR_TOKEN` in the operator's own environment; never publish real tokens.
